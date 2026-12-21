@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Arena — V1.2 Heavy-Graphics Scaffolding</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #000000; color: #e8f7ff; overflow: hidden; user-select: none; }
+    canvas { display: block; }
+
+    #hud {
+      position: fixed; top: 16px; left: 16px; z-index: 20;
+      width: 340px; max-width: calc(100vw - 32px);
+      background: rgba(8, 12, 28, 0.9);
+      border: 1px solid #00f0ff;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
+      border-radius: 12px; padding: 16px;
+      backdrop-filter: blur(8px);
+    }
+    h1 { font-size: 1.12rem; letter-spacing: 1px; color: #00f0ff; margin-bottom: 4px; text-transform: uppercase; }
+    .sub { font-size: 0.76rem; color: #9ab; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+    button {
+      flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #00f0ff;
+      background: rgba(0, 240, 255, 0.14); color: #fff; font-weight: 700;
+      cursor: pointer; transition: 0.15s; font-size: 0.88rem;
+    }
+    button:hover { background: rgba(0, 240, 255, 0.32); }
+    button.magenta { border-color: #ff2a85; background: rgba(255, 42, 133, 0.16); }
+    button.magenta:hover { background: rgba(255, 42, 133, 0.35); }
+    input {
+      width: 110px; padding: 10px; border-radius: 8px; border: 1px solid #ff2a85;
+      background: #0b1024; color: #fff; font-size: 1.05rem; font-weight: 700;
+      text-align: center; letter-spacing: 3px;
+    }
+    select {
+      flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #395082;
+      background: #0b1024; color: #e8f7ff; font-size: 0.82rem; font-weight: 600;
+    }
+    label { font-size: 0.78rem; color: #9ab; white-space: nowrap; }
+    #statusBox {
+      margin-top: 4px; padding: 8px 10px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05); font-size: 0.8rem; line-height: 1.45;
+    }
+    .code-badge {
+      display: inline-block; font-size: 1.2rem; font-weight: 800;
+      color: #ffe600; letter-spacing: 4px; margin-left: 4px;
+    }
+    .controls-hint {
+      margin-top: 10px; font-size: 0.73rem; color: #89a; line-height: 1.4;
+      border-top: 1px solid rgba(255,255,255,0.1); padding-top: 8px;
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <div id="hud">
+    <h1>Neon Arena // V1.2</h1>
+    <div class="sub">Heavy-Graphics Ready Quest 3 + PC Core</div>
+
+    <div class="row">
+      <button id="btnHost">Host Room (P1)</button>
+    </div>
+
+    <div class="row">
+      <input id="codeInput" type="text" maxlength="4" placeholder="CODE" inputmode="numeric" />
+      <button id="btnJoin" class="magenta">Join Room (P2)</button>
+    </div>
+
+    <div class="row">
+      <label for="qualitySelect">VR Graphics:</label>
+      <select id="qualitySelect">
+        <option value="sharp">Sharp (1.15x Scale • 72Hz)</option>
+        <option value="balanced" selected>Balanced (1.0x Scale • 90Hz)</option>
+        <option value="perf">Heavy Scene (0.85x Scale • 72Hz)</option>
+      </select>
+    </div>
+
+    <div id="statusBox">
+      <div>Role: <strong id="uiRole">Solo / Unconnected</strong></div>
+      <div>Room Code: <span id="uiCode" class="code-badge">----</span></div>
+      <div>Status: <span id="uiNet">Pick Host or Join (or test solo)</span></div>
+    </div>
+
+    <div class="controls-hint">
+      <strong>Quest 3:</strong> Pick VR Graphics preset <em>before</em> tapping <strong>ENTER VR</strong>.<br/>
+      <strong>PC Test:</strong> Click 3D view &bull; <strong>WASD</strong> move &bull; <strong>Q / L-Click</strong> &amp; <strong>E / R-Click</strong> pulse hands (spawns test sparks from Instanced Pool).
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { VRButton } from 'three/addons/webxr/VRButton.js';
+    import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+    // =========================================================
+    // 1. CONFIG & STATE
+    // =========================================================
+    const NET_PREFIX = 'neon-arena-xr-v1-';
+    const SYNC_INTERVAL_MS = 33;
+    const MAX_BUFFERED_BYTES = 8192;
+    const BOARD_REFRESH_MS = 250;
+    const MAX_FX_INSTANCES = 128; // 1-draw-call pool for V2 shots, balls & sparks
+
+    const QUALITY_PRESETS = {
+      sharp:    { scale: 1.15, foveation: 0.65, targetFps: 72 },
+      balanced: { scale: 1.00, foveation: 1.00, targetFps: 90 },
+      perf:     { scale: 0.85, foveation: 1.00, targetFps: 72 }
+    };
+
+    const state = {
+      role: 'host',
+      roomCode: '----',
+      netStatus: 'SOLO MODE',
+      connected: false,
+      fastChannelReady: false,
+      pingMs: 0,
+      fps: 0,
+      drawCalls: 0,
+      quality: 'balanced',
+      localLeftTrigger: 0,
+      localRightTrigger: 0
+    };
+
+    const COLORS = {
+      host: 0x00f0ff,
+      guest: 0xff2a85,
+      triggerHot: 0xffe600,
+      arch: 0x1a2a5e
+    };
+
+    // =========================================================
+    // 2. QUEST 3 RENDERER (HARDWARE FAST-CLEAR & SCALE CONTROL)
+    // =========================================================
+    const scene = new THREE.Scene();
+    // Pure black background enables Adreno GPU hardware fast-clear optimization
+    scene.background = new THREE.Color(0x000000);
+    scene.fog = new THREE.FogExp2(0x000000, 0.028);
+
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.08, 60);
+    camera.position.set(0, 1.6, 0);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      stencil: false
+    });
+    renderer.setClearColor(0x000000, 1);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.xr.enabled = true;
+    renderer.xr.setFramebufferScaleFactor(QUALITY_PRESETS.balanced.scale);
+
+    document.body.appendChild(renderer.domElement);
+    document.body.appendChild(VRButton.createButton(renderer));
+
+    document.getElementById('qualitySelect').addEventListener('change', (e) => {
+      const preset = QUALITY_PRESETS[e.target.value] || QUALITY_PRESETS.balanced;
+      state.quality = e.target.value;
+      if (!renderer.xr.isPresenting) {
+        renderer.xr.setFramebufferScaleFactor(preset.scale);
+      }
+    });
+
+    // Single lightweight hemisphere light instead of multi-light PBR shaders
+    const hemiLight = new THREE.HemisphereLight(0x9bb8ff, 0x080b18, 1.15);
+    scene.add(hemiLight);
+
+    // Helper: Freeze static meshes so Three.js skips matrix math on them every frame
+    function freezeStatic(obj) {
+      obj.updateMatrix();
+      obj.matrixAutoUpdate = false;
+      return obj;
+    }
+
+    // Floor (MeshLambertMaterial is significantly cheaper than MeshStandardMaterial)
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(14, 20),
+      new THREE.MeshLambertMaterial({ color: 0x070a16 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.015;
+    scene.add(freezeStatic(floor));
+
+    // =========================================================
+    // 3. MERGED STATIC ARCHITECTURE + FAKE BLOOM (2 DRAW CALLS TOTAL)
+    // =========================================================
+    function tintGeometry(geo, hexColor) {
+      const col = new THREE.Color(hexColor);
+      const count = geo.attributes.position.count;
+      const arr = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        arr[i * 3] = col.r;
+        arr[i * 3 + 1] = col.g;
+        arr[i * 3 + 2] = col.b;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+      return geo;
+    }
+
+    function buildMergedStadium() {
+      const solidParts = [];
+      const glowHalos = [];
+
+      function addNeonBox(w, h, d, x, y, z, hexColor, withHalo = true) {
+        const core = tintGeometry(new THREE.BoxGeometry(w, h, d), hexColor);
+        core.translate(x, y, z);
+        solidParts.push(core);
+
+        // Fake Bloom: Outer additive shell gives bright neon glow without EffectComposer
+        if (withHalo) {
+          const halo = tintGeometry(new THREE.BoxGeometry(w + 0.09, h + 0.07, d + 0.09), hexColor);
+          halo.translate(x, y, z);
+          glowHalos.push(halo);
+        }
+      }
+
+      // Subtle floor grid strips (merged straight into the single static buffer)
+      for (let i = -7; i <= 7; i++) {
+        if (i !== 0) addNeonBox(8, 0.008, 0.02, 0, 0.002, i * 0.9, 0x101935, false);
+      }
+      for (let i = -4; i <= 4; i++) {
+        addNeonBox(0.02, 0.008, 13, i, 0.002, 0, 0x101935, false);
+      }
+
+      // Center Yellow Divider Line
+      addNeonBox(8, 0.025, 0.08, 0, 0.015, 0, COLORS.triggerHot, true);
+
+      // Host (+Z Cyan) & Guest (-Z Magenta) Court Boundaries + Corner Pillars
+      [
+        { zSign: 1, col: COLORS.host },
+        { zSign: -1, col: COLORS.guest }
+      ].forEach(({ zSign, col }) => {
+        addNeonBox(8, 0.025, 0.08, 0, 0.015, zSign * 6.5, col, true);
+        [-4, 4].forEach((x) => {
+          addNeonBox(0.08, 0.025, 6.5, x, 0.015, zSign * 3.25, col, true);
+          addNeonBox(0.11, 3.4, 0.11, x, 1.7, zSign * 6.5, col, true);
+        });
+      });
+
+      // Outer Cyber-Stadium Overhead Ribs (adds depth & scale at 0 extra draw calls!)
+      [-5.5, -2.75, 0, 2.75, 5.5].forEach((z) => {
+        const accent = z === 0 ? COLORS.triggerHot : (z > 0 ? COLORS.host : COLORS.guest);
+        addNeonBox(0.18, 5.2, 0.18, -5.8, 2.6, z, COLORS.arch, false);
+        addNeonBox(0.18, 5.2, 0.18,  5.8, 2.6, z, COLORS.arch, false);
+        addNeonBox(11.8, 0.18, 0.18, 0, 5.2, z, COLORS.arch, false);
+        addNeonBox(3.6, 0.06, 0.06, 0, 5.08, z, accent, true);
+      });
+
+      const mergedSolidGeo = mergeGeometries(solidParts, false);
+      const mergedHaloGeo = mergeGeometries(glowHalos, false);
+      solidParts.forEach((g) => g.dispose());
+      glowHalos.forEach((g) => g.dispose());
+
+      const solidMesh = new THREE.Mesh(
+        mergedSolidGeo,
+        new THREE.MeshBasicMaterial({ vertexColors: true })
+      );
+      const haloMesh = new THREE.Mesh(
+        mergedHaloGeo,
+        new THREE.MeshBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.22,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+
+      scene.add(freezeStatic(solidMesh), freezeStatic(haloMesh));
+    }
+    buildMergedStadium();
+
+    // =========================================================
+    // 4. PRE-WARMED INSTANCED FX / PROJECTILE POOL (1 DRAW CALL)
+    // =========================================================
+    const fxGeo = new THREE.OctahedronGeometry(0.07, 0);
+    const fxMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const fxInstancedMesh = new THREE.InstancedMesh(fxGeo, fxMat, MAX_FX_INSTANCES);
+    fxInstancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    fxInstancedMesh.frustumCulled = false;
+    scene.add(fxInstancedMesh);
+
+    const fxPool = [];
+    const dummyMat4 = new THREE.Matrix4();
+    const ZERO_MAT4 = new THREE.Matrix4().makeScale(0, 0, 0);
+    const tmpColor = new THREE.Color();
+    const tmpScaleVec = new THREE.Vector3();
+    const IDENTITY_QUAT = new THREE.Quaternion();
+
+    for (let i = 0; i < MAX_FX_INSTANCES; i++) {
+      fxInstancedMesh.setMatrixAt(i, ZERO_MAT4);
+      fxInstancedMesh.setColorAt(i, tmpColor.setHex(0xffffff));
+      fxPool.push({
+        active: false,
+        life: 0,
+        maxLife: 0.45,
+        pos: new THREE.Vector3(),
+        vel: new THREE.Vector3(),
+        scale: 1
+      });
+    }
+    fxInstancedMesh.instanceMatrix.needsUpdate = true;
+    if (fxInstancedMesh.instanceColor) fxInstancedMesh.instanceColor.needsUpdate = true;
+
+    let fxCursor = 0;
+    function spawnFX(origin, velocity, hexColor, scale = 1.0, lifetime = 0.45) {
+      const idx = fxCursor;
+      fxCursor = (fxCursor + 1) % MAX_FX_INSTANCES;
+      const item = fxPool[idx];
+      item.active = true;
+      item.life = lifetime;
+      item.maxLife = lifetime;
+      item.pos.copy(origin);
+      item.vel.copy(velocity);
+      item.scale = scale;
+
+      fxInstancedMesh.setColorAt(idx, tmpColor.setHex(hexColor));
+      if (fxInstancedMesh.instanceColor) fxInstancedMesh.instanceColor.needsUpdate = true;
+    }
+
+    function updateFXPool(dt) {
+      let dirty = false;
+      for (let i = 0; i < MAX_FX_INSTANCES; i++) {
+        const item = fxPool[i];
+        if (!item.active) continue;
+        dirty = true;
+        item.life -= dt;
+        if (item.life <= 0) {
+          item.active = false;
+          fxInstancedMesh.setMatrixAt(i, ZERO_MAT4);
+        } else {
+          item.pos.addScaledVector(item.vel, dt);
+          const s = item.scale * (item.life / item.maxLife);
+          tmpScaleVec.set(s, s, s);
+          dummyMat4.compose(item.pos, IDENTITY_QUAT, tmpScaleVec);
+          fxInstancedMesh.setMatrixAt(i, dummyMat4);
+        }
+      }
+      if (dirty) fxInstancedMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    // =========================================================
+    // 5. 3D HOLO-BOARD WITH LIVE FPS & DRAW-CALL TELEMETRY
+    // =========================================================
+    const boardCanvas = document.createElement('canvas');
+    boardCanvas.width = 512;
+    boardCanvas.height = 192;
+    const bCtx = boardCanvas.getContext('2d');
+    const boardTexture = new THREE.CanvasTexture(boardCanvas);
+    boardTexture.generateMipmaps = false;
+    boardTexture.minFilter = THREE.LinearFilter;
+
+    const boardMat = new THREE.MeshBasicMaterial({ map: boardTexture });
+    const boardPlaneGeo = new THREE.PlaneGeometry(3.8, 1.42);
+    const boardGroup = new THREE.Group();
+    boardGroup.position.set(0, 3.2, 0);
+
+    const boardFront = new THREE.Mesh(boardPlaneGeo, boardMat);
+    boardFront.position.z = 0.03;
+    const boardBack = new THREE.Mesh(boardPlaneGeo, boardMat);
+    boardBack.rotation.y = Math.PI;
+    boardBack.position.z = -0.03;
+    const boardFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(3.9, 1.52, 0.04),
+      new THREE.MeshBasicMaterial({ color: 0x162244 })
+    );
+    boardGroup.add(boardFrame, boardFront, boardBack);
+    scene.add(freezeStatic(boardGroup));
+
+    let lastBoardHash = '';
+    let lastBoardTime = 0;
+
+    function updateHoloBoard(now) {
+      if (now - lastBoardTime < BOARD_REFRESH_MS) return;
+      lastBoardTime = now;
+
+      const chanLabel = state.fastChannelReady ? 'FAST-UDP' : 'RELIABLE';
+      const perfLabel = `FPS: ${state.fps}  |  DRAW CALLS: ${state.drawCalls}`;
+      const hash = `${state.role}|${state.roomCode}|${state.netStatus}|${state.pingMs}|${perfLabel}|${chanLabel}`;
+      if (hash === lastBoardHash) return;
+      lastBoardHash = hash;
+
+      bCtx.fillStyle = '#070b1c';
+      bCtx.fillRect(0, 0, 512, 192);
+
+      bCtx.strokeStyle = state.role === 'host' ? '#00f0ff' : '#ff2a85';
+      bCtx.lineWidth = 5;
+      bCtx.strokeRect(6, 6, 500, 180);
+
+      bCtx.fillStyle = '#00f0ff';
+      bCtx.font = 'bold 20px sans-serif';
+      bCtx.textAlign = 'center';
+      bCtx.fillText('NEON ARENA // V1.2 GRAPHICS CORE', 256, 34);
+
+      bCtx.fillStyle = '#ffe600';
+      bCtx.font = 'bold 36px monospace';
+      bCtx.fillText(`ROOM CODE: ${state.roomCode}`, 256, 82);
+
+      bCtx.fillStyle = state.connected ? '#3dff8b' : '#ffffff';
+      bCtx.font = 'bold 17px sans-serif';
+      const pingTxt = state.connected ? ` (${state.pingMs} ms • ${chanLabel})` : '';
+      bCtx.fillText(`${state.netStatus}${pingTxt}`, 256, 120);
+
+      bCtx.fillStyle = state.drawCalls < 80 ? '#8ef5c8' : '#ffb347';
+      bCtx.font = 'bold 15px monospace';
+      bCtx.fillText(`ROLE: ${state.role.toUpperCase()}  |  ${perfLabel}`, 256, 158);
+
+      boardTexture.needsUpdate = true;
+    }
+
+    // =========================================================
+    // 6. LOCAL PLAYER RIG & LIGHTWEIGHT FAKE-GLOW HANDS
+    // =========================================================
+    const playerRig = new THREE.Group();
+    scene.add(playerRig);
+    playerRig.add(camera);
+
+    const sharedHandCoreGeo = new THREE.BoxGeometry(0.075, 0.075, 0.15);
+    const sharedHandHaloGeo = new THREE.BoxGeometry(0.11, 0.11, 0.19);
+    const sharedBeamGeo = new THREE.CylinderGeometry(0.004, 0.004, 1.2, 6);
+
+    function createHandVisual(hexColor) {
+      const group = new THREE.Group();
+      const coreMat = new THREE.MeshBasicMaterial({ color: hexColor });
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: hexColor, transparent: true, opacity: 0.28,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const beamMat = new THREE.MeshBasicMaterial({
+        color: hexColor, transparent: true, opacity: 0.5,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      });
+
+      const core = new THREE.Mesh(sharedHandCoreGeo, coreMat);
+      const halo = new THREE.Mesh(sharedHandHaloGeo, haloMat);
+      const beam = new THREE.Mesh(sharedBeamGeo, beamMat);
+      beam.rotation.x = Math.PI / 2;
+      beam.position.z = -0.68;
+
+      group.add(core, halo, beam);
+      group.userData = { coreMat, haloMat, beamMat, baseColor: hexColor, isHot: false };
+      return group;
+    }
+
+    function setHandHighlight(handVisual, triggerVal) {
+      const hot = triggerVal > 0.25;
+      if (handVisual.userData.isHot === hot) return;
+      handVisual.userData.isHot = hot;
+      const col = hot ? COLORS.triggerHot : handVisual.userData.baseColor;
+      handVisual.userData.coreMat.color.setHex(col);
+      handVisual.userData.haloMat.color.setHex(col);
+      handVisual.userData.beamMat.color.setHex(col);
+      handVisual.scale.setScalar(hot ? 1.22 : 1.0);
+    }
+
+    function applyBaseHandColor(handVisual, hexColor) {
+      handVisual.userData.baseColor = hexColor;
+      handVisual.userData.isHot = null;
+      setHandHighlight(handVisual, 0);
+    }
+
+    function applySpawnForRole(role) {
+      if (role === 'host') {
+        playerRig.position.set(0, 0, 4.2);
+        playerRig.rotation.set(0, 0, 0);
+      } else {
+        playerRig.position.set(0, 0, -4.2);
+        playerRig.rotation.set(0, Math.PI, 0);
+      }
+    }
+    applySpawnForRole('host');
+
+    const desktopLeftHand = createHandVisual(COLORS.host);
+    desktopLeftHand.position.set(-0.28, -0.22, -0.45);
+    const desktopRightHand = createHandVisual(COLORS.host);
+    desktopRightHand.position.set(0.28, -0.22, -0.45);
+    camera.add(desktopLeftHand, desktopRightHand);
+
+    const xrSlots = { left: null, right: null };
+
+    function setupXRController(index) {
+      const ctrl = renderer.xr.getController(index);
+      const visual = createHandVisual(COLORS.host);
+      visual.visible = false;
+      ctrl.add(visual);
+      playerRig.add(ctrl);
+
+      ctrl.addEventListener('connected', (e) => {
+        const handedness = e.data.handedness === 'left' ? 'left' : 'right';
+        applyBaseHandColor(visual, state.role === 'host' ? COLORS.host : COLORS.guest);
+        xrSlots[handedness] = { controller: ctrl, inputSource: e.data, visual, wasPressed: false };
+        if (renderer.xr.isPresenting) visual.visible = true;
+      });
+      ctrl.addEventListener('disconnected', () => {
+        visual.visible = false;
+        if (xrSlots.left?.controller === ctrl) xrSlots.left = null;
+        if (xrSlots.right?.controller === ctrl) xrSlots.right = null;
+      });
+    }
+    setupXRController(0);
+    setupXRController(1);
+
+    function recolorLocalHands(hexColor) {
+      applyBaseHandColor(desktopLeftHand, hexColor);
+      applyBaseHandColor(desktopRightHand, hexColor);
+      if (xrSlots.left) applyBaseHandColor(xrSlots.left.visual, hexColor);
+      if (xrSlots.right) applyBaseHandColor(xrSlots.right.visual, hexColor);
+    }
+
+    function pulseHaptic(inputSource, intensity = 0.45, duration = 35) {
+      try {
+        const gp = inputSource?.gamepad;
+        if (gp?.hapticActuators?.[0]?.pulse) {
+          gp.hapticActuators[0].pulse(intensity, duration);
+        } else if (gp?.vibrationActuator?.playEffect) {
+          gp.vibrationActuator.playEffect('dual-rumble', {
+            duration, strongMagnitude: intensity, weakMagnitude: intensity
+          });
+        }
+      } catch (_) {}
+    }
+
+    renderer.xr.addEventListener('sessionstart', () => {
+      const preset = QUALITY_PRESETS[state.quality] || QUALITY_PRESETS.balanced;
+      if (typeof renderer.xr.setFoveation === 'function') {
+        renderer.xr.setFoveation(preset.foveation);
+      }
+      // Request steady Quest 3 target refresh rate (72 Hz for heavy graphics, 90 Hz balanced)
+      const session = renderer.xr.getSession();
+      if (session?.supportedFrameRates && typeof session.updateTargetFrameRate === 'function') {
+        const rates = Array.from(session.supportedFrameRates);
+        if (rates.includes(preset.targetFps)) {
+          session.updateTargetFrameRate(preset.targetFps).catch(() => {});
+        }
+      }
+
+      desktopLeftHand.visible = false;
+      desktopRightHand.visible = false;
+      camera.position.set(0, 0, 0);
+      camera.rotation.set(0, 0, 0);
+      applySpawnForRole(state.role);
+      if (xrSlots.left) xrSlots.left.visual.visible = true;
+      if (xrSlots.right) xrSlots.right.visual.visible = true;
+    });
+
+    renderer.xr.addEventListener('sessionend', () => {
+      desktopLeftHand.visible = true;
+      desktopRightHand.visible = true;
+      camera.position.set(0, 1.6, 0);
+      camera.rotation.set(0, 0, 0);
+      applySpawnForRole(state.role);
+      if (xrSlots.left) xrSlots.left.visual.visible = false;
+      if (xrSlots.right) xrSlots.right.visual.visible = false;
+    });
+
+    // Desktop Controls + Test Spark Burst Trigger
+    const keys = {};
+    let yaw = 0, pitch = 0;
+    let mouseLeftDown = false, mouseRightDown = false;
+    let desktopWasLeft = false, desktopWasRight = false;
+    const AXIS_Y = new THREE.Vector3(0, 1, 0);
+    const vecForward = new THREE.Vector3();
+    const vecRight = new THREE.Vector3();
+    const tmpSparkVel = new THREE.Vector3();
+
+    function emitTestBurst(origin, hexColor) {
+      for (let i = 0; i < 6; i++) {
+        tmpSparkVel.set(
+          (Math.random() - 0.5) * 2.4,
+          (Math.random() - 0.2) * 2.4,
+          (Math.random() - 0.5) * 2.4
+        );
+        spawnFX(origin, tmpSparkVel, hexColor, 0.8, 0.38);
+      }
+    }
+
+    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    renderer.domElement.addEventListener('click', () => {
+      if (!renderer.xr.isPresenting && document.pointerLockElement !== renderer.domElement) {
+        renderer.domElement.requestPointerLock?.();
+      }
+    });
+    window.addEventListener('contextmenu', (e) => {
+      if (document.pointerLockElement === renderer.domElement) e.preventDefault();
+    });
+    window.addEventListener('mousedown', (e) => {
+      if (document.pointerLockElement !== renderer.domElement) return;
+      if (e.button === 0) mouseLeftDown = true;
+      if (e.button === 2) mouseRightDown = true;
+    });
+    window.addEventListener('mouseup', (e) => {
+      if (e.button === 0) mouseLeftDown = false;
+      if (e.button === 2) mouseRightDown = false;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (document.pointerLockElement !== renderer.domElement || renderer.xr.isPresenting) return;
+      yaw -= e.movementX * 0.0022;
+      pitch = Math.max(-1.3, Math.min(1.3, pitch - e.movementY * 0.0022));
+    });
+
+    function updateDesktopPlayer(dt) {
+      const baseYaw = state.role === 'host' ? 0 : Math.PI;
+      playerRig.rotation.y = baseYaw + yaw;
+      camera.rotation.set(pitch, 0, 0);
+
+      vecForward.set(0, 0, -1).applyAxisAngle(AXIS_Y, playerRig.rotation.y);
+      vecRight.set(1, 0, 0).applyAxisAngle(AXIS_Y, playerRig.rotation.y);
+      const speed = 3.6 * dt;
+
+      if (keys['KeyW'] || keys['ArrowUp']) playerRig.position.addScaledVector(vecForward, speed);
+      if (keys['KeyS'] || keys['ArrowDown']) playerRig.position.addScaledVector(vecForward, -speed);
+      if (keys['KeyD'] || keys['ArrowRight']) playerRig.position.addScaledVector(vecRight, speed);
+      if (keys['KeyA'] || keys['ArrowLeft']) playerRig.position.addScaledVector(vecRight, -speed);
+
+      playerRig.position.x = THREE.MathUtils.clamp(playerRig.position.x, -3.7, 3.7);
+      if (state.role === 'host') {
+        playerRig.position.z = THREE.MathUtils.clamp(playerRig.position.z, 0.6, 6.2);
+      } else {
+        playerRig.position.z = THREE.MathUtils.clamp(playerRig.position.z, -6.2, -0.6);
+      }
+
+      state.localLeftTrigger = (keys['KeyQ'] || mouseLeftDown) ? 1 : 0;
+      state.localRightTrigger = (keys['KeyE'] || mouseRightDown || keys['Space']) ? 1 : 0;
+
+      desktopLeftHand.position.z = state.localLeftTrigger ? -0.58 : -0.45;
+      desktopRightHand.position.z = state.localRightTrigger ? -0.58 : -0.45;
+      setHandHighlight(desktopLeftHand, state.localLeftTrigger);
+      setHandHighlight(desktopRightHand, state.localRightTrigger);
+    }
+
+    // =========================================================
+    // 7. REMOTE PLAYER AVATAR (LAMBERT + FAKE GLOW VISOR)
+    // =========================================================
+    function createRemoteAvatar() {
+      const root = new THREE.Group();
+      root.visible = false;
+
+      const head = new THREE.Group();
+      const helmet = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 0.22, 0.24),
+        new THREE.MeshLambertMaterial({ color: 0x182242 })
+      );
+      const visor = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 0.08, 0.03),
+        new THREE.MeshBasicMaterial({ color: COLORS.guest })
+      );
+      visor.position.set(0, 0.02, -0.12);
+      head.add(helmet, visor);
+
+      const leftHand = createHandVisual(COLORS.guest);
+      const rightHand = createHandVisual(COLORS.guest);
+
+      root.add(head, leftHand, rightHand);
+      scene.add(root);
+
+      return {
+        root, head, visor, leftHand, rightHand,
+        hasFirstPose: false,
+        targets: {
+          hPos: new THREE.Vector3(), hQuat: new THREE.Quaternion(),
+          lPos: new THREE.Vector3(), lQuat: new THREE.Quaternion(), lTrig: 0,
+          rPos: new THREE.Vector3(), rQuat: new THREE.Quaternion(), rTrig: 0
+        }
+      };
+    }
+    const remoteAvatar = createRemoteAvatar();
+
+    function setRemoteAvatarColor(hexColor) {
+      remoteAvatar.visor.material.color.setHex(hexColor);
+      applyBaseHandColor(remoteAvatar.leftHand, hexColor);
+      applyBaseHandColor(remoteAvatar.rightHand, hexColor);
+    }
+
+    // Pre-compile all materials & shaders now so first trigger press in VR does not hitch
+    renderer.compile(scene, camera);
+
+    // =========================================================
+    // 8. DUAL-CHANNEL WEBRTC NETWORKING
+    // =========================================================
+    let peer = null;
+    let mainConn = null;
+    let poseConn = null;
+
+    const uiRole = document.getElementById('uiRole');
+    const uiCode = document.getElementById('uiCode');
+    const uiNet = document.getElementById('uiNet');
+    const codeInput = document.getElementById('codeInput');
+
+    function refreshHUD() {
+      uiRole.textContent = state.role === 'host' ? 'Player 1 (Cyan Side)' : 'Player 2 (Magenta Side)';
+      uiCode.textContent = state.roomCode;
+      uiNet.textContent = state.netStatus;
+    }
+
+    function sendGameEvent(evt) {
+      if (mainConn?.open) mainConn.send({ t: 'ev', ev: evt });
+    }
+    function handleRemoteGameEvent(evt) {
+      if (evt?.type === 'burst' && Array.isArray(evt.p)) {
+        tmpOffset.fromArray(evt.p);
+        emitTestBurst(tmpOffset, state.role === 'host' ? COLORS.guest : COLORS.host);
+      }
+    }
+    window.NeonArena = { sendGameEvent, spawnFX, state };
+
+    function applyIncomingPose(msg) {
+      const tg = remoteAvatar.targets;
+      tg.hPos.fromArray(msg.hp); tg.hQuat.fromArray(msg.hq);
+      tg.lPos.fromArray(msg.lp); tg.lQuat.fromArray(msg.lq); tg.lTrig = msg.lt;
+      tg.rPos.fromArray(msg.rp); tg.rQuat.fromArray(msg.rq); tg.rTrig = msg.rt;
+
+      if (!remoteAvatar.hasFirstPose) {
+        remoteAvatar.hasFirstPose = true;
+        remoteAvatar.head.position.copy(tg.hPos);
+        remoteAvatar.head.quaternion.copy(tg.hQuat);
+        remoteAvatar.leftHand.position.copy(tg.lPos);
+        remoteAvatar.leftHand.quaternion.copy(tg.lQuat);
+        remoteAvatar.rightHand.position.copy(tg.rPos);
+        remoteAvatar.rightHand.quaternion.copy(tg.rQuat);
+      }
+    }
+
+    function teardownPeer() {
+      if (poseConn) { try { poseConn.close(); } catch (_) {} poseConn = null; }
+      if (mainConn) { try { mainConn.close(); } catch (_) {} mainConn = null; }
+      if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
+      state.connected = false;
+      state.fastChannelReady = false;
+      remoteAvatar.root.visible = false;
+      remoteAvatar.hasFirstPose = false;
+    }
+
+    function wireFastPoseChannel(connection) {
+      poseConn = connection;
+      poseConn.on('open', () => { state.fastChannelReady = true; });
+      poseConn.on('data', (msg) => {
+        if (msg && msg.t === 'pose') applyIncomingPose(msg);
+      });
+      poseConn.on('close', () => { state.fastChannelReady = false; });
+    }
+
+    function wireMainChannel(connection, remotePeerIdToUpgrade = null) {
+      mainConn = connection;
+      mainConn.on('open', () => {
+        state.connected = true;
+        state.netStatus = 'PLAYER 2 CONNECTED!';
+        remoteAvatar.hasFirstPose = false;
+        remoteAvatar.root.visible = true;
+        refreshHUD();
+
+        if (remotePeerIdToUpgrade && peer && !peer.disconnected) {
+          const fast = peer.connect(remotePeerIdToUpgrade, {
+            label: 'pose', serialization: 'json', reliable: false
+          });
+          wireFastPoseChannel(fast);
+        }
+      });
+
+      mainConn.on('data', (msg) => {
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.t === 'pose') applyIncomingPose(msg);
+        else if (msg.t === 'ev') handleRemoteGameEvent(msg.ev);
+        else if (msg.t === 'ping') mainConn.send({ t: 'pong', ts: msg.ts });
+        else if (msg.t === 'pong') state.pingMs = Math.max(1, Math.round(performance.now() - msg.ts));
+      });
+
+      mainConn.on('close', () => {
+        state.connected = false;
+        state.fastChannelReady = false;
+        state.netStatus = 'Peer disconnected';
+        remoteAvatar.root.visible = false;
+        remoteAvatar.hasFirstPose = false;
+        refreshHUD();
+      });
+    }
+
+    document.getElementById('btnHost').addEventListener('click', () => {
+      teardownPeer();
+      yaw = 0; pitch = 0;
+      state.role = 'host';
+      applySpawnForRole('host');
+      recolorLocalHands(COLORS.host);
+      setRemoteAvatarColor(COLORS.guest);
+
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      state.roomCode = code;
+      state.netStatus = 'Creating room...';
+      refreshHUD();
+
+      peer = new window.Peer(NET_PREFIX + code);
+      peer.on('open', () => {
+        state.netStatus = 'WAITING FOR PLAYER 2...';
+        refreshHUD();
+      });
+      peer.on('connection', (incoming) => {
+        if (incoming.label === 'pose') wireFastPoseChannel(incoming);
+        else wireMainChannel(incoming, null);
+      });
+      peer.on('error', (err) => {
+        state.netStatus = `Error: ${err.type || 'network'}`;
+        refreshHUD();
+      });
+    });
+
+    document.getElementById('btnJoin').addEventListener('click', () => {
+      const code = codeInput.value.trim();
+      if (!/^\d{4}$/.test(code)) {
+        state.netStatus = 'Enter a 4-digit code first';
+        refreshHUD();
+        return;
+      }
+      teardownPeer();
+      yaw = 0; pitch = 0;
+      state.role = 'guest';
+      state.roomCode = code;
+      applySpawnForRole('guest');
+      recolorLocalHands(COLORS.guest);
+      setRemoteAvatarColor(COLORS.host);
+
+      state.netStatus = `Joining ${code}...`;
+      refreshHUD();
+
+      const targetId = NET_PREFIX + code;
+      peer = new window.Peer();
+      peer.on('open', () => {
+        const reliable = peer.connect(targetId, {
+          label: 'main', serialization: 'json', reliable: true
+        });
+        wireMainChannel(reliable, targetId);
+      });
+      peer.on('error', (err) => {
+        state.netStatus = `Join error: ${err.type || 'not found'}`;
+        refreshHUD();
+      });
+    });
+
+    setInterval(() => {
+      if (state.connected && mainConn?.open) {
+        mainConn.send({ t: 'ping', ts: performance.now() });
+      }
+    }, 1500);
+
+    // =========================================================
+    // 9. RENDER, TELEMETRY & NETWORK LOOP
+    // =========================================================
+    const clock = new THREE.Clock();
+    let lastNetSend = 0;
+    let fpsFrames = 0;
+    let fpsTimer = 0;
+
+    const tmpHPos = new THREE.Vector3(), tmpHQuat = new THREE.Quaternion();
+    const tmpLPos = new THREE.Vector3(), tmpLQuat = new THREE.Quaternion();
+    const tmpRPos = new THREE.Vector3(), tmpRQuat = new THREE.Quaternion();
+    const tmpOffset = new THREE.Vector3();
+    const FALLBACK_L = new THREE.Vector3(-0.25, -0.3, -0.35);
+    const FALLBACK_R = new THREE.Vector3(0.25, -0.3, -0.35);
+
+    const posePacket = {
+      t: 'pose',
+      hp: [0, 0, 0], hq: [0, 0, 0, 1],
+      lp: [0, 0, 0], lq: [0, 0, 0, 1], lt: 0,
+      rp: [0, 0, 0], rq: [0, 0, 0, 1], rt: 0
+    };
+
+    const r3 = (n) => Math.round(n * 1000) / 1000;
+    function writeVec3(arr, v) { arr[0] = r3(v.x); arr[1] = r3(v.y); arr[2] = r3(v.z); }
+    function writeQuat(arr, q) { arr[0] = r3(q.x); arr[1] = r3(q.y); arr[2] = r3(q.z); arr[3] = r3(q.w); }
+
+    function updateControllerSide(side, worldHandPos) {
+      const slot = xrSlots[side];
+      const val = slot?.inputSource?.gamepad?.buttons?.[0]?.value || 0;
+      if (side === 'left') state.localLeftTrigger = val;
+      else state.localRightTrigger = val;
+
+      if (slot) {
+        setHandHighlight(slot.visual, val);
+        const pressed = val > 0.5;
+        if (pressed && !slot.wasPressed) {
+          pulseHaptic(slot.inputSource);
+          const myCol = state.role === 'host' ? COLORS.host : COLORS.guest;
+          emitTestBurst(worldHandPos, myCol);
+          sendGameEvent({ type: 'burst', p: [r3(worldHandPos.x), r3(worldHandPos.y), r3(worldHandPos.z)] });
+        }
+        slot.wasPressed = pressed;
+      }
+    }
+
+    function readLocalPose() {
+      // Update only playerRig hierarchy instead of re-traversing static stadium meshes
+      playerRig.updateMatrixWorld(true);
+      const activeCam = renderer.xr.isPresenting ? renderer.xr.getCamera() : camera;
+      activeCam.getWorldPosition(tmpHPos);
+      activeCam.getWorldQuaternion(tmpHQuat);
+
+      if (renderer.xr.isPresenting) {
+        if (xrSlots.left) {
+          xrSlots.left.controller.getWorldPosition(tmpLPos);
+          xrSlots.left.controller.getWorldQuaternion(tmpLQuat);
+        } else {
+          tmpOffset.copy(FALLBACK_L).applyQuaternion(tmpHQuat);
+          tmpLPos.copy(tmpHPos).add(tmpOffset);
+          tmpLQuat.copy(tmpHQuat);
+        }
+
+        if (xrSlots.right) {
+          xrSlots.right.controller.getWorldPosition(tmpRPos);
+          xrSlots.right.controller.getWorldQuaternion(tmpRQuat);
+        } else {
+          tmpOffset.copy(FALLBACK_R).applyQuaternion(tmpHQuat);
+          tmpRPos.copy(tmpHPos).add(tmpOffset);
+          tmpRQuat.copy(tmpHQuat);
+        }
+
+        updateControllerSide('left', tmpLPos);
+        updateControllerSide('right', tmpRPos);
+      } else {
+        desktopLeftHand.getWorldPosition(tmpLPos);
+        desktopLeftHand.getWorldQuaternion(tmpLQuat);
+        desktopRightHand.getWorldPosition(tmpRPos);
+        desktopRightHand.getWorldQuaternion(tmpRQuat);
+
+        const myCol = state.role === 'host' ? COLORS.host : COLORS.guest;
+        const lDown = state.localLeftTrigger > 0.5;
+        const rDown = state.localRightTrigger > 0.5;
+        if (lDown && !desktopWasLeft) {
+          emitTestBurst(tmpLPos, myCol);
+          sendGameEvent({ type: 'burst', p: [r3(tmpLPos.x), r3(tmpLPos.y), r3(tmpLPos.z)] });
+        }
+        if (rDown && !desktopWasRight) {
+          emitTestBurst(tmpRPos, myCol);
+          sendGameEvent({ type: 'burst', p: [r3(tmpRPos.x), r3(tmpRPos.y), r3(tmpRPos.z)] });
+        }
+        desktopWasLeft = lDown;
+        desktopWasRight = rDown;
+      }
+    }
+
+    renderer.setAnimationLoop(() => {
+      const dt = Math.min(clock.getDelta(), 0.1);
+      const now = performance.now();
+
+      // Track live FPS
+      fpsFrames++;
+      fpsTimer += dt;
+      if (fpsTimer >= 0.5) {
+        state.fps = Math.round(fpsFrames / fpsTimer);
+        fpsFrames = 0;
+        fpsTimer = 0;
+      }
+
+      if (!renderer.xr.isPresenting) {
+        updateDesktopPlayer(dt);
+      }
+
+      readLocalPose();
+      updateFXPool(dt);
+
+      if (state.connected && now - lastNetSend >= SYNC_INTERVAL_MS) {
+        const transport = (poseConn && poseConn.open) ? poseConn : mainConn;
+        const dc = transport?.dataChannel;
+        if (transport?.open && (!dc || dc.bufferedAmount < MAX_BUFFERED_BYTES)) {
+          lastNetSend = now;
+          writeVec3(posePacket.hp, tmpHPos);
+          writeQuat(posePacket.hq, tmpHQuat);
+          writeVec3(posePacket.lp, tmpLPos);
+          writeQuat(posePacket.lq, tmpLQuat);
+          posePacket.lt = r3(state.localLeftTrigger);
+          writeVec3(posePacket.rp, tmpRPos);
+          writeQuat(posePacket.rq, tmpRQuat);
+          posePacket.rt = r3(state.localRightTrigger);
+          transport.send(posePacket);
+        }
+      }
+
+      if (remoteAvatar.root.visible && remoteAvatar.hasFirstPose) {
+        const tg = remoteAvatar.targets;
+        const alpha = 1 - Math.exp(-22 * dt);
+        remoteAvatar.head.position.lerp(tg.hPos, alpha);
+        remoteAvatar.head.quaternion.slerp(tg.hQuat, alpha);
+        remoteAvatar.leftHand.position.lerp(tg.lPos, alpha);
+        remoteAvatar.leftHand.quaternion.slerp(tg.lQuat, alpha);
+        remoteAvatar.rightHand.position.lerp(tg.rPos, alpha);
+        remoteAvatar.rightHand.quaternion.slerp(tg.rQuat, alpha);
+        setHandHighlight(remoteAvatar.leftHand, tg.lTrig);
+        setHandHighlight(remoteAvatar.rightHand, tg.rTrig);
+      }
+
+      updateHoloBoard(now);
+      renderer.render(scene, camera);
+      state.drawCalls = renderer.info.render.calls;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
