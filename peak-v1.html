@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wobble Peak VR — peak-v1 (VR Handles Reach, Straight Left-Stick Walk, Reliable Hole Grab & 3D Virtual Bag)</title>
+  <title>Wobble Peak VR — peak-v1 (PEAK Roguelike Edition: Supply Chests, Parachute, Visible 3D Bag, Faster Power & No Checkpoints)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
     body { background: #48bfe3; color: #fff; overflow: hidden; user-select: none; }
@@ -384,10 +384,10 @@
   <div id="damageFlashOverlay"></div>
   <div id="fallDamageCallout">💥 נזק נפילה!</div>
 
-  <!-- Knockout Respawn Overlay -->
+  <!-- Knockout Respawn Overlay (No Checkpoints!) -->
   <div id="knockoutOverlay">
-    <div id="knockoutTitle">💫 התעלפת ביער הירוק!</div>
-    <span>מתאושש במיטת המחנה השמורה עם 100% חיים וכוח...</span>
+    <div id="knockoutTitle">💫 התעלפת בנפילה!</div>
+    <span>אין צ'קפוינטים ב-PEAK — חוזר לחוף ההתרסקות (0m)...</span>
   </div>
 
   <!-- Save Progress Toast -->
@@ -403,7 +403,7 @@
   <div id="resetConfirmModal" class="ui-stop">
     <div class="modal-card">
       <h3>🗑️ איפוס משחק חדש?</h3>
-      <p>פעולה זו תאפס את 5 הפסגות שנכבשו, שחרור אשתך בפסגה, מד החיים, התרמיל והמיטה השמורה ותחזיר אותך למחנה הבסיס.</p>
+      <p>פעולה זו תאפס את הפסגות, תסגור מחדש את כל תיבות הציוד, תרוקן את תיק הגב ותחזיר אותך לחוף ההתרסקות (ללא צ'קפוינטים).</p>
       <div class="btn-bar">
         <button id="btnConfirmResetYes" class="icon-btn warn">כן, אפס הכל</button>
         <button id="btnConfirmResetNo" class="icon-btn">ביטול</button>
@@ -426,14 +426,14 @@
   <!-- Main Adventure & Survival Side HUD -->
   <div id="hud" class="ui-stop">
     <div class="title-row">
-      <h1>WOBBLE PEAK VR 4.9 — PEAK Island Edition 🏝️⛰️</h1>
+      <h1>WOBBLE PEAK VR 5.0 — PEAK Chests & Parachute 🏝️🪂</h1>
       <div class="top-quick-btns">
         <button id="btnQuickSave" class="icon-btn green" title="שמור התקדמות">💾 שמור</button>
         <button id="btnQuickLoad" class="icon-btn" title="טען שמירה">📂 טען</button>
         <button id="btnToggleSettings" class="icon-btn">⚙️ הגדרות</button>
       </div>
     </div>
-    <div class="badge-sub">אי בסגנון PEAK: חורי אחיזה בטווח מושלם (0.95–1.28m) • הליכה ישרה בסטיק שמאל • תיק גב וירטואלי 3D ב-Grip מאחורי הגב!</div>
+    <div class="badge-sub">חוקי PEAK אמיתיים: מתחילים עם תיק ריק וללא צ'קפוינטים • פתח תיבות ציוד 📦 (מצנח 🪂, אוכל, פחיות אנרגיה ויתדות) ושלוף תיק 3D!</div>
 
     <!-- Health Meter (Fall Damage Only - No Bears or Snakes in World 1) -->
     <div class="meter-box">
@@ -468,7 +468,7 @@
     <!-- Fatigue / Wakefulness Meter -->
     <div class="meter-box">
       <div class="meter-head">
-        <span>😴 מד ערנות / עייפות (שן במיטות למילוי 100%)</span>
+        <span>⚡ מד ערנות / אנרגיה (מלא עם פחיות אנרגיה ואוכל מתיבות!)</span>
         <span id="uiEnergyText">100%</span>
       </div>
       <div class="meter-track"><div id="uiEnergyFill"></div></div>
@@ -493,7 +493,7 @@
       </div>
       <div class="stat-pill">
         <div class="stat-label">🎒 תרמיל</div>
-        <div class="stat-val" id="uiBackpack">2 חטיפים</div>
+        <div class="stat-val" id="uiBackpack">0 פריטים</div>
       </div>
     </div>
     <div style="display:none"><span id="uiPerf">--</span></div>
@@ -504,14 +504,14 @@
     </div>
 
     <div id="uiRescuePrompt">🔓 הגעת לכלוב של אשתך בפסגה! לחץ H או הושט יד למנעול כדי לשחרר אותה! 💖</div>
-    <div id="uiBedPrompt">🛏️ ליד מיטה! לחץ Z (או X בבקר השמאלי) לשינה ושמירה!</div>
-    <div id="uiMoodBanner">⛰️ משימה: טפס דרך חורי האחיזה בהר עד הפסגה העליונה (56m) ושחרר את אשתך!</div>
+    <div id="uiBedPrompt">📦 תיבת ציוד סגורה לידך! הושט יד ולחץ Grip/Trigger (או קליק / Z במחשב) לפתיחה!</div>
+    <div id="uiMoodBanner">⛰️ התיק ריק ואין צ'קפוינטים! פתח תיבות ציוד 📦 בחוף ובהרים וטפס לפסגה (56m)!</div>
 
     <div class="btn-bar">
       <button id="btnRescueWife" class="icon-btn rescue-btn full-row">🔓 שחרר את אשתך מהכלוב בפסגה! 💖 (H / קליק / טריגר ב-VR)</button>
-      <button id="btnSleepNow" class="icon-btn sleep-btn full-row">🛏️ שן במיטה (Z / כפתור X ב-VR) — 100% חיים, כוח ושמירה</button>
-      <button id="btnEatPouch" class="icon-btn green">🎒 אכול חטיף (+חיים וכוח • F / B)</button>
-      <button id="btnRespawnBed" class="icon-btn warn">🏕️ חזור למחנה שמור (R)</button>
+      <button id="btnSleepNow" class="icon-btn sleep-btn full-row">📦 פתח תיבת ציוד קרובה! (Grip ב-VR / Z במחשב)</button>
+      <button id="btnEatPouch" class="icon-btn green">🎒 אכול מהתיק (F / B)</button>
+      <button id="btnRespawnBed" class="icon-btn warn">🏖️ התחל מחדש בחוף (R)</button>
       <button id="btnCameraMode" class="icon-btn">🎥 מצלמה: גוף שלישי (V)</button>
       <button id="btnPanicEmote" class="icon-btn">😱 פרצוף מצחיק (G)</button>
     </div>
@@ -942,6 +942,46 @@
         noise.connect(filter).connect(gain).connect(ctx.destination);
         noise.start(now);
       }
+      playChestOpen() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const notes = [330, 440, 554.37, 659.25];
+        notes.forEach((freq, idx) => {
+          const now = ctx.currentTime + idx * 0.065;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.17, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        });
+      }
+      playParachuteOpen() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const dur = 0.32;
+        const bufSize = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.sin((i / bufSize) * Math.PI);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(320, now);
+        filter.frequency.exponentialRampToValueAtTime(780, now + dur);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        noise.connect(filter).connect(gain).connect(ctx.destination);
+        noise.start(now);
+      }
       playBackpackZip(opening = true) {
         const ctx = this.ensure();
         if (!ctx) return;
@@ -1077,17 +1117,20 @@
     const MAX_FX_INSTANCES = 200;
     const SAFE_FALL_METERS = 3.6;
     const MIRROR_POS = new THREE.Vector3(-3.2, 1.35, 5.2);
-    const SAVE_STORAGE_KEY = 'wobble_peak_vr_save_v4_9_peak_v1';
+    const SAVE_STORAGE_KEY = 'wobble_peak_vr_save_v5_0_peak_chests';
 
     const ITEM_CATALOG = {
-      berry:    { type: 'berry',    name: 'פרי יער',      icon: '🍓', isFood: true,  isTool: false, desc: 'אוכל: +24% חיים, +35% שובע ו-+30% כוח' },
-      banana:   { type: 'banana',   name: 'בננת יער',     icon: '🍌', isFood: true,  isTool: false, desc: 'אוכל: +24% חיים, +35% שובע ו-+30% כוח' },
-      stew:     { type: 'stew',     name: 'דבש חם',       icon: '🍯', isFood: true,  isTool: false, desc: 'אוכל: +35% חיים, +46% שובע ו-+30% כוח' },
-      piton:    { type: 'piton',    name: 'יתד טיפוס',    icon: '⛏️', isFood: false, isTool: true,  desc: 'כלי: תוקע יתד מנוחה בסלע מולך (0% איבוד כוח באחיזה!)' },
-      chalk:    { type: 'chalk',    name: 'שקית גיר',     icon: '⚪', isFood: false, isTool: true,  desc: 'כלי: מצפה ידיים בגיר ל-60 שניות (-35% צריכת כוח!)' },
-      compass:  { type: 'compass',  name: 'מצפן הפסגה',   icon: '🧭', isFood: false, isTool: true,  desc: 'כלי: מצייד מצפן חי שמצביע ישר לפסגה ולכלוב!' },
-      pinecone: { type: 'pinecone', name: 'אצטרובל יער',  icon: '🌰', isFood: false, isTool: true,  desc: 'חפץ זריקה: מצייד ביד לזריקה פיזיקלית!' },
-      pebble:   { type: 'pebble',   name: 'אבן נחל',      icon: '🪨', isFood: false, isTool: true,  desc: 'חפץ זריקה: מצייד ביד לזריקה והשפרצת מים!' }
+      parachute:   { type: 'parachute',   name: 'מצנח דאייה',       icon: '🪂', isFood: false, isTool: true,  desc: 'כלי PEAK: פותח מצנח באוויר לדאייה בין הרים ונחיתה ללא נזק!' },
+      energydrink: { type: 'energydrink', name: 'פחית אנרגיה',      icon: '⚡', isFood: true,  isTool: false, desc: 'משקה PEAK: +65% כוח, +45% ערנות ובוסט מהירות ל-20 שניות!' },
+      medkit:      { type: 'medkit',      name: 'ערכת עזרה ראשונה', icon: '🩹', isFood: false, isTool: true,  desc: 'כלי רפואי: מרפא מיידית +70% מד חיים ו-+25% כוח!' },
+      berry:       { type: 'berry',       name: 'פרי יער',          icon: '🍓', isFood: true,  isTool: false, desc: 'אוכל: +20% חיים, +35% שובע ו-+30% כוח' },
+      banana:      { type: 'banana',      name: 'בננת יער',         icon: '🍌', isFood: true,  isTool: false, desc: 'אוכל: +24% חיים, +38% שובע ו-+35% כוח' },
+      stew:        { type: 'stew',        name: 'מנת דבש חמה',      icon: '🍯', isFood: true,  isTool: false, desc: 'אוכל חם: +38% חיים, +50% שובע ו-+45% כוח' },
+      piton:       { type: 'piton',       name: 'יתד טיפוס',        icon: '⛏️', isFood: false, isTool: true,  desc: 'כלי: תוקע יתד מנוחה בסלע מולך (ממלא כוח באחיזה!)' },
+      chalk:       { type: 'chalk',       name: 'שקית גיר',         icon: '⚪', isFood: false, isTool: true,  desc: 'כלי: מצפה ידיים בגיר ל-60 שניות (-35% צריכת כוח!)' },
+      compass:     { type: 'compass',     name: 'מצפן הפסגה',       icon: '🧭', isFood: false, isTool: true,  desc: 'כלי: מצייד מצפן חי שמצביע ישר לפסגה ולכלוב!' },
+      pinecone:    { type: 'pinecone',    name: 'אצטרובל יער',      icon: '🌰', isFood: false, isTool: true,  desc: 'חפץ זריקה: מצייד ביד לזריקה פיזיקלית!' },
+      pebble:      { type: 'pebble',      name: 'אבן נחל',          icon: '🪨', isFood: false, isTool: true,  desc: 'חפץ זריקה: מצייד ביד לזריקה והשפרצת מים!' }
     };
 
     const QUALITY_PRESETS = {
@@ -1165,9 +1208,13 @@
       baseMaxStamina: 100,  // +12% permanently per conquered forest summit (100 -> 160)!
       maxStaminaCap: 100,
       stamina: 100,         // 💪 מד כוח / אחיזה נוכחי
-      backpackSnacks: 3,    // 🎒 כמות אוכל בתיק
-      backpackItems: ['berry', 'banana', 'stew', 'piton', 'piton', 'chalk', 'compass'],
+      backpackSnacks: 0,    // 🎒 מתחילים עם תיק ריק!
+      backpackItems: [],
       chalkBuffTimer: 0,
+      energyBoostTimer: 0,
+      parachuteArmed: false,
+      parachuteDeployed: false,
+      nearestChest: null,
       backpackMenuOpen: false,
       backpackHeldBy: null,
       backpackOpenedOnPC: false,
@@ -2215,7 +2262,6 @@
       pushGeo(new THREE.BoxGeometry(3.0, 0.24, 0.26), MIRROR_POS.x, 2.58, MIRROR_POS.z + 0.06, PALETTE.goldenPeak);
       pushGeo(new THREE.BoxGeometry(1.6, 0.72, 0.85), -0.6, 0.36, 4.8, PALETTE.wood);
 
-      addCampBed('מיטת מחנה החוף של פיק', 3.4, 0, 1.8, -0.35, true);
 
       for (let a = 0; a < 22; a++) {
         const ang = (a / 22) * Math.PI * 2;
@@ -2250,7 +2296,6 @@
 
       addCatchLedgeToward(-14.2, -19.2, 5.6, 6.0, -3.2, -7.6, 1.15, 2.30, PALETTE.graniteMoss);
       addGrassyRestLedge(-14.2, 9.8, -13.1, 2.0, PALETTE.granite);
-      addCampBed('מחנה פסגת המצוק הקטן (14m)', -16.2, 14.0, -18.0, 0.5, true);
       addSummitTotem(mountainPeaks[0]);
       addJumpSpurToward(-14.2, 14.0, -19.2, 4.9, 6.2, -25.8, 1.95, 2.10, PALETTE.granite);
 
@@ -2278,7 +2323,6 @@
 
       const p2Catch = addCatchLedgeToward(6.2, -25.8, 13.5, 6.6, -14.2, -19.2, 1.75, 2.45, PALETTE.graniteMoss);
       addGrassyRestLedge(6.2, 19.5, -19.5, 2.1, PALETTE.wetSlate);
-      addCampBed('מחנה מרפסת המפלים (13.5m)', p2Catch.x + 0.6, 13.5, p2Catch.z - 0.5, -0.6, false);
       addSummitTotem(mountainPeaks[1]);
       addJumpSpurToward(6.2, 25.5, -25.8, 5.1, -12.8, -37.2, 2.05, 2.10, PALETTE.wetSlate);
 
@@ -2298,7 +2342,6 @@
 
       addCatchLedgeToward(-12.8, -37.2, 24.9, 7.1, 6.2, -25.8, 1.85, 2.55, PALETTE.granite);
       addGrassyRestLedge(-12.8, 30.8, -30.5, 2.1, PALETTE.granite);
-      addCampBed('מחנה המגדל התלוי (36.5m)', -15.0, 36.5, -35.8, 0.35, true);
       addSummitTotem(mountainPeaks[2]);
       addJumpSpurToward(-12.8, 36.5, -37.2, 5.4, 0.8, -43.5, 1.65, 2.10, PALETTE.granite);
 
@@ -2324,7 +2367,6 @@
 
       const p4Catch = addCatchLedgeToward(15.8, -50.2, 35.5, 7.3, 0.8, -43.5, 1.80, 2.55, PALETTE.granite);
       addGrassyRestLedge(15.8, 41.2, -43.5, 2.1, PALETTE.granite);
-      addCampBed('מחנה מצוק העננים (35.5m)', p4Catch.x + 0.5, 35.5, p4Catch.z - 0.5, -0.4, false);
       addSummitTotem(mountainPeaks[3]);
       addJumpSpurToward(15.8, 46.5, -50.2, 5.3, -3.5, -63.5, 2.15, 2.20, PALETTE.goldenRock);
 
@@ -2343,7 +2385,6 @@
 
       const p5Catch = addCatchLedgeToward(-3.5, -63.5, 45.8, 8.1, 15.8, -50.2, 1.95, 2.70, PALETTE.goldenRock);
       addGrassyRestLedge(-3.5, 51.0, -55.8, 2.15, PALETTE.granite);
-      addCampBed('מחנה שער הפסגה (45.8m)', p5Catch.x - 0.5, 45.8, p5Catch.z - 0.4, 0.4, true);
 
       pushGeo(new THREE.CylinderGeometry(0.16, 0.24, 3.3, 7), -7.2, 56.0 + 1.65, -65.0, PALETTE.wood);
       pushGeo(new THREE.BoxGeometry(1.5, 0.88, 0.1), -7.2 + 0.76, 56.0 + 2.75, -65.0, PALETTE.goldenPeak);
@@ -2451,6 +2492,31 @@
         const eyeRing = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.013, 6, 12), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
         eyeRing.position.z = 0.05;
         group.add(spike, eyeRing);
+      } else if (type === 'parachute') {
+        const pack = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.11), new THREE.MeshLambertMaterial({ color: 0xf97316 }));
+        const flap = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.07, 0.12), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+        flap.position.y = 0.08;
+        const strapL = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.23, 0.125), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
+        strapL.position.x = -0.05;
+        const strapR = strapL.clone();
+        strapR.position.x = 0.05;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.008, 6, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        ring.position.set(0, 0.13, 0.04);
+        group.add(pack, flap, strapL, strapR, ring);
+      } else if (type === 'energydrink') {
+        const can = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.17, 10), new THREE.MeshLambertMaterial({ color: 0x06b6d4 }));
+        const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.060, 0.060, 0.055, 10), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+        const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.056, 0.016, 10), new THREE.MeshLambertMaterial({ color: 0xe2e8f0 }));
+        lid.position.y = 0.088;
+        group.add(can, stripe, lid);
+      } else if (type === 'medkit') {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.14, 0.10), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
+        const crossMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+        const cV = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.09, 0.108), crossMat);
+        const cH = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.036, 0.108), crossMat);
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.025, 0.03), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
+        handle.position.y = 0.082;
+        group.add(box, cV, cH, handle);
       }
       return group;
     }
@@ -2513,16 +2579,228 @@
       if (idx !== -1) interactiveFoods.splice(idx, 1);
     }
 
-    // Base Camp Table & PEAK Mountain Chain Items
+    // Wild Forest Throwables & Rare Cliff Berries (Main gear & food are inside PEAK Supply Chests!)
     [
-      ['chalk', -1.32, 0.90, 4.8], ['piton', -1.04, 0.90, 4.8], ['berry', -0.76, 0.90, 4.8], ['banana', -0.48, 0.90, 4.8], ['stew', -0.20, 0.90, 4.8], ['compass', 0.10, 0.90, 4.8],
       ['pinecone', -1.35, 0.22, 2.5], ['pinecone', 1.25, 0.22, 2.3], ['pebble', -0.55, 0.20, 1.6], ['pebble', 0.65, 0.20, 1.5],
-      ['berry', -3.2, 6.35, -7.6], ['banana', -13.5, 14.35, -19.5], ['chalk', -15.0, 14.35, -20.2],
-      ['berry', 14.5, 8.85, -12.5], ['stew', 6.2, 25.85, -25.8], ['banana', 5.0, 25.85, -27.0],
-      ['stew', -12.2, 36.85, -37.5], ['chalk', 0.8, 36.45, -43.5],
-      ['banana', 15.8, 46.85, -50.2], ['stew', 14.6, 46.85, -51.5],
-      ['stew', -1.2, 56.35, -61.5]
+      ['berry', -3.0, 6.35, -7.4], ['berry', 14.2, 8.85, -12.2], ['banana', 5.2, 25.85, -26.8], ['berry', -12.0, 36.85, -37.2]
     ].forEach(([t, x, y, z]) => spawnFoodItem(t, x, y, z));
+
+    // =========================================================
+    // 5B. PEAK-STYLE INTERACTIVE SUPPLY CHESTS & LUGGAGE CRATES 📦
+    // =========================================================
+    const interactiveChests = [];
+
+    function spawnSupplyChest(name, x, y, z, yaw, bodyHex, trimHex, lootList) {
+      const root = new THREE.Group();
+      root.position.set(x, y, z);
+      root.rotation.y = yaw;
+
+      const bodyMat = new THREE.MeshLambertMaterial({ color: bodyHex });
+      const trimMat = new THREE.MeshLambertMaterial({ color: trimHex });
+      const darkMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+
+      const baseBox = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.38, 0.54), bodyMat);
+      baseBox.position.y = 0.19;
+      const bandL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.40, 0.57), trimMat);
+      bandL.position.set(-0.28, 0.19, 0);
+      const bandR = bandL.clone();
+      bandR.position.x = 0.28;
+      const interior = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.06, 0.44), darkMat);
+      interior.position.y = 0.36;
+      root.add(baseBox, bandL, bandR, interior);
+
+      const lidPivot = new THREE.Group();
+      lidPivot.position.set(0, 0.38, -0.26);
+      const lidBox = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.18, 0.56), bodyMat);
+      lidBox.position.set(0, 0.09, 0.26);
+      const lidArch = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.86, 8, 1, false, 0, Math.PI), bodyMat);
+      lidArch.rotation.z = Math.PI / 2;
+      lidArch.rotation.y = Math.PI / 2;
+      lidArch.scale.set(1, 0.55, 1);
+      lidArch.position.set(0, 0.16, 0.26);
+      const lidStrapL = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.22, 0.58), trimMat);
+      lidStrapL.position.set(-0.28, 0.10, 0.26);
+      const lidStrapR = lidStrapL.clone();
+      lidStrapR.position.x = 0.28;
+
+      const latchLock = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.06), new THREE.MeshBasicMaterial({ color: 0xffe600 }));
+      latchLock.position.set(0, 0.02, 0.55);
+      lidPivot.add(lidBox, lidArch, lidStrapL, lidStrapR, latchLock);
+      root.add(lidPivot);
+
+      const glowRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.54, 0.66, 18),
+        new THREE.MeshBasicMaterial({ color: 0xffe600, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
+      );
+      glowRing.rotation.x = -Math.PI / 2;
+      glowRing.position.y = 0.03;
+      root.add(glowRing);
+
+      scene.add(root);
+      const chestEntry = {
+        id: interactiveChests.length + 1,
+        name,
+        root,
+        lidPivot,
+        latchLock,
+        glowRing,
+        pos: new THREE.Vector3(x, y + 0.28, z),
+        yaw,
+        loot: lootList,
+        opened: false,
+        openAnim: 0
+      };
+      interactiveChests.push(chestEntry);
+      return chestEntry;
+    }
+
+    function findNearestClosedChest(queryPt, maxDist) {
+      let best = null;
+      let bestD = maxDist;
+      for (let i = 0; i < interactiveChests.length; i++) {
+        const ch = interactiveChests[i];
+        if (ch.opened) continue;
+        const d = queryPt.distanceTo(ch.pos);
+        if (d < bestD) {
+          bestD = d;
+          best = ch;
+        }
+      }
+      return best;
+    }
+
+    function openSupplyChest(chest, side = 'right') {
+      if (!chest || chest.opened) return false;
+      chest.opened = true;
+      chest.glowRing.visible = false;
+      chest.latchLock.visible = false;
+
+      sfx.playChestOpen();
+      pulseHaptic(side, 0.85, 85);
+      emitBurst(chest.pos, 0xffe600, 22, 3.2, 1.2, 3.8);
+
+      const fwdX = Math.sin(chest.yaw);
+      const fwdZ = Math.cos(chest.yaw);
+      const rightX = Math.cos(chest.yaw);
+      const rightZ = -Math.sin(chest.yaw);
+      const count = chest.loot.length;
+
+      chest.loot.forEach((itemType, idx) => {
+        const spread = (idx - (count - 1) * 0.5) * 0.30;
+        const spawnPos = new THREE.Vector3(
+          chest.pos.x + rightX * spread + fwdX * 0.36,
+          chest.root.position.y + 0.58 + idx * 0.06,
+          chest.pos.z + rightZ * spread + fwdZ * 0.36
+        );
+        const popVel = new THREE.Vector3(
+          rightX * spread * 0.85 + fwdX * 0.42,
+          2.15 + idx * 0.25,
+          rightZ * spread * 0.85 + fwdZ * 0.42
+        );
+        spawnDynamicWorldItem(itemType, spawnPos, popVel);
+      });
+
+      const lootIcons = chest.loot.map((t) => ITEM_CATALOG[t]?.icon || '📦').join(' ');
+      showSaveToast(`📦 פתחת ${chest.name}! קיבלת: ${lootIcons}`);
+      return true;
+    }
+
+    // Spawn 13 PEAK Supply Chests & Crash-Site Luggage Crates across the island!
+    [
+      // Beach Crash Site Luggage (since you start with an EMPTY bag!)
+      ['מזוודת שרידי המטוס',       -4.8,  0.0,   2.8,  0.45, 0xeab308, 0xef4444, ['banana', 'piton', 'chalk']],
+      ['תיבת אספקת החוף',         -0.6,  0.0,   4.1,  0.00, 0x0ea5e9, 0xfacc15, ['berry', 'energydrink', 'compass']],
+      ['ארגז חילוץ במטוס',          3.6,  0.0,   2.2, -0.45, 0xf97316, 0xfef08a, ['parachute', 'berry', 'medkit']],
+      // Mountain 0 & Alternate East Crag
+      ['תיבת סלע הזינוק (6m)',     -2.5,  6.0,  -6.8,  0.20, 0x10b981, 0xfacc15, ['banana', 'energydrink']],
+      ['תיבת קשת החוף (8.5m)',     14.5,  8.5, -11.3, -0.35, 0x8b5cf6, 0xfde047, ['parachute', 'stew', 'piton']],
+      // Peak 1 (14m)
+      ['תיבת המצוק הקטן (14m)',   -15.8, 14.0, -18.0,  0.55, 0x0284c7, 0xfacc15, ['parachute', 'stew', 'chalk']],
+      // Peak 2 (13.5m Terrace & 25.5m Waterfall Summit)
+      ['תיבת מרפסת המפלים',         1.0, 13.5, -23.4, -0.50, 0x14b8a6, 0xfef08a, ['medkit', 'banana', 'piton']],
+      ['תיבת פסגת המפלים (25.5m)',  7.5, 25.5, -24.6, -0.25, 0xf59e0b, 0xffffff, ['parachute', 'energydrink', 'stew']],
+      // Peak 3 (36.5m Overhanging Spire) & Sky-Pillar (36.1m)
+      ['תיבת המגדל התלוי (36.5m)', -14.6, 36.5, -35.8,  0.40, 0x9333ea, 0xfde047, ['parachute', 'medkit', 'energydrink']],
+      ['תיבת עמוד העננים (36.1m)',   0.8, 36.1, -42.6,  0.00, 0xe11d48, 0xfde047, ['parachute', 'stew', 'piton']],
+      // Peak 4 (35.5m Catch & 46.5m Cloud Bastion)
+      ['תיבת שער העננים (35.5m)',    8.6, 35.5, -47.2, -0.40, 0x0ea5e9, 0xfef08a, ['banana', 'energydrink', 'chalk']],
+      ['תיבת מצוק העננים (46.5m)',  17.0, 46.5, -49.0, -0.35, 0xf97316, 0xfde047, ['parachute', 'medkit', 'stew']],
+      // Peak 5 Citadel Gate (45.8m)
+      ['תיבת מצודת הפסגה (45.8m)',   3.2, 45.8, -58.6,  0.45, 0xeab308, 0xffffff, ['energydrink', 'medkit', 'piton']]
+    ].forEach(([nm, x, y, z, yw, c1, c2, lt]) => spawnSupplyChest(nm, x, y, z, yw, c1, c2, lt));
+
+    // 3D Deployed Overhead Glider Parachute Canopy (visible whenever gliding!)
+    const parachuteCanopyGroup = new THREE.Group();
+    parachuteCanopyGroup.visible = false;
+    (function buildParachuteCanopyMesh() {
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(1.85, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.46),
+        new THREE.MeshLambertMaterial({ color: 0xf97316, side: THREE.DoubleSide })
+      );
+      dome.scale.set(1.12, 0.68, 0.95);
+      dome.position.y = 2.45;
+      const stripe = new THREE.Mesh(
+        new THREE.SphereGeometry(1.87, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.22),
+        new THREE.MeshLambertMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
+      );
+      stripe.scale.set(1.12, 0.68, 0.95);
+      stripe.position.y = 2.46;
+      parachuteCanopyGroup.add(dome, stripe);
+
+      const cordMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+      [[-1.35, -0.75], [1.35, -0.75], [-1.35, 0.75], [1.35, 0.75]].forEach(([cx, cz]) => {
+        const start = new THREE.Vector3(cx * 0.22, 1.25, cz * 0.18);
+        const end = new THREE.Vector3(cx, 2.38, cz);
+        const len = start.distanceTo(end);
+        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, len, 5), cordMat);
+        cord.position.copy(start).add(end).multiplyScalar(0.5);
+        cord.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), end.clone().sub(start).normalize());
+        parachuteCanopyGroup.add(cord);
+      });
+    })();
+    scene.add(parachuteCanopyGroup);
+
+    function deployParachuteCanopy() {
+      if (state.parachuteDeployed) return true;
+      let consumed = false;
+      if (state.parachuteArmed) {
+        state.parachuteArmed = false;
+        consumed = true;
+      } else {
+        for (const s of ['left', 'right']) {
+          const h = state.hands[s];
+          if (h.heldItem && h.heldItem.type === 'parachute') {
+            const used = h.heldItem;
+            h.heldItem = null; h.heldSticky = false; used.heldBy = null;
+            if (used.isDynamic) destroyDynamicWorldItem(used);
+            else { used.cooldown = 60; used.mesh.visible = false; }
+            consumed = true;
+            break;
+          }
+        }
+        if (!consumed && removeOneItemFromBackpack('parachute')) {
+          consumed = true;
+          if (state.backpackMenuOpen) drawBackpackMenuCanvas();
+        }
+      }
+      if (!consumed) return false;
+
+      state.parachuteDeployed = true;
+      state.fallPeakY = playerRig.position.y;
+      if (state.velocity.y < -2.0) state.velocity.y = -2.0;
+      parachuteCanopyGroup.visible = true;
+      sfx.playParachuteOpen();
+      pulseHaptic('left', 0.75, 80);
+      pulseHaptic('right', 0.75, 80);
+      showSaveToast('🪂 מצנח נפתח! דואה בבטחה ללא נזק נפילה!');
+      return true;
+    }
+
+    function stowParachuteCanopy() {
+      if (!state.parachuteDeployed) return;
+      state.parachuteDeployed = false;
+      parachuteCanopyGroup.visible = false;
+    }
 
     // =========================================================
     // 6. NATURAL SURFACE CONTACT SOLVER, RIVER FLOW & MANTLE ASSIST
@@ -3726,8 +4004,8 @@
         { id: 'rescue',       getLabel: () => state.wifeRescued ? '💖 אשתך כבר חופשייה בפסגה!' : (state.nearWifeCage ? '🔓 שחרר את אשתך מהכלוב עכשיו! 💖' : '🔒 טפס לפסגה (56m) לשחרור אשתך') },
         { id: 'openControls', getLabel: () => '🎮 הגדרת כל בקרי Meta Quest 3S ➔' },
         { id: 'eat',          getLabel: () => `🎒 אכול חטיף מהתיק (${state.backpackSnacks} אוכל בתיק)` },
-        { id: 'sleep',        getLabel: () => state.nearestBed ? `🛏️ שן ב-${state.nearestBed.name}` : '🛏️ התקרב למיטה לשינה ושמירה' },
-        { id: 'respawn',      getLabel: () => '🏕️ חזור למיטה השמורה האחרונה' },
+        { id: 'openChest',    getLabel: () => state.nearestChest ? `📦 פתח ${state.nearestChest.name}` : '📦 חפש תיבות ציוד בחוף ובהרים' },
+        { id: 'respawn',      getLabel: () => '🏖️ התחל מחדש בחוף ההתרסקות (0m)' },
         { id: 'quality',      getLabel: () => `⚡ גרפיקה: ${settings.quality.toUpperCase()} (${settings.targetHz}Hz)` },
         { id: 'close',        getLabel: () => '✕ סגור תפריט (Y / M)' }
       ],
@@ -3831,16 +4109,16 @@
         SaveManager.save(true);
       } else if (actionId === 'eat') {
         eatFromBackpack();
-      } else if (actionId === 'sleep') {
-        if (state.nearestBed) {
+      } else if (actionId === 'openChest') {
+        if (state.nearestChest) {
           toggleVRMenu(false);
-          startSleepingInBed(state.nearestBed);
+          openSupplyChest(state.nearestChest, 'right');
         } else {
-          showSaveToast('🛏️ התקרב למיטת מחנה כדי לישון!');
+          showSaveToast('📦 התקרב לתיבת ציוד סגורה כדי לפתוח אותה!');
         }
       } else if (actionId === 'respawn') {
         toggleVRMenu(false);
-        teleportToSavedBed(false);
+        teleportToSavedBed(true);
       } else if (actionId === 'quality') {
         const order = ['perf', 'balanced', 'sharp'];
         const hzOrder = [72, 90, 120];
@@ -3951,16 +4229,44 @@
       new THREE.MeshBasicMaterial({ map: vrBagTex, side: THREE.DoubleSide })
     );
 
-    // 3D Physical Open Virtual Backpack floating with the inventory holographic card
+    // Prominent Sculpted 3D Physical Backpack right beside & in front of the inventory (+Z faces player in lookAt!)
+    vrBagMenuMesh.position.set(0.11, 0.02, 0.0);
     const virtualBag3D = new THREE.Group();
-    const vPackBody = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.16), new THREE.MeshLambertMaterial({ color: 0x8338ec }));
-    const vPackPocket = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.15, 0.06), new THREE.MeshLambertMaterial({ color: 0x06d6a0 }));
-    vPackPocket.position.set(0, -0.04, 0.10);
-    const vPackFlap = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.05, 0.17), new THREE.MeshLambertMaterial({ color: 0xffd166 }));
-    vPackFlap.position.set(0, 0.16, -0.04);
-    vPackFlap.rotation.x = -0.55;
-    virtualBag3D.add(vPackBody, vPackPocket, vPackFlap);
-    virtualBag3D.position.set(0, -0.35, -0.05);
+    const vPackBody = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.31, 0.18), new THREE.MeshLambertMaterial({ color: 0x8338ec }));
+    const vPackHollow = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 0.14), new THREE.MeshBasicMaterial({ color: 0x090d16 }));
+    vPackHollow.position.set(0, 0.145, 0.0);
+    const vPackRim = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.018, 7, 14), new THREE.MeshLambertMaterial({ color: 0xffd166 }));
+    vPackRim.rotation.x = Math.PI / 2;
+    vPackRim.scale.set(1.05, 0.78, 1);
+    vPackRim.position.set(0, 0.158, 0);
+    const vPackPocket = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.15, 0.065), new THREE.MeshLambertMaterial({ color: 0x06d6a0 }));
+    vPackPocket.position.set(0, -0.045, 0.11);
+    const vPackBuckle = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.045, 0.02), new THREE.MeshBasicMaterial({ color: 0xffe600 }));
+    vPackBuckle.position.set(0, -0.01, 0.148);
+    const vPackFlap = new THREE.Mesh(new THREE.BoxGeometry(0.265, 0.045, 0.17), new THREE.MeshLambertMaterial({ color: 0xffd166 }));
+    vPackFlap.position.set(0, 0.21, -0.07);
+    vPackFlap.rotation.x = -0.85;
+    const vPackRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.27, 10), new THREE.MeshLambertMaterial({ color: 0x10b981 }));
+    vPackRoll.rotation.z = Math.PI / 2;
+    vPackRoll.position.set(0, -0.18, 0.02);
+    const vPackCanteen = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.13, 8), new THREE.MeshLambertMaterial({ color: 0x38bdf8 }));
+    vPackCanteen.position.set(-0.155, -0.03, 0.0);
+    const vStrapL = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.27, 0.03), new THREE.MeshLambertMaterial({ color: 0x4c1d95 }));
+    vStrapL.position.set(-0.075, 0.0, -0.105);
+    const vStrapR = vStrapL.clone();
+    vStrapR.position.x = 0.075;
+
+    // Live 3D spinning preview of the selected item emerging right out of the open 3D bag mouth!
+    const virtualBagItemPreview = new THREE.Group();
+    virtualBagItemPreview.position.set(0, 0.27, 0.02);
+    let currentPreviewType = '';
+
+    virtualBag3D.add(
+      vPackBody, vPackHollow, vPackRim, vPackPocket, vPackBuckle,
+      vPackFlap, vPackRoll, vPackCanteen, vStrapL, vStrapR, virtualBagItemPreview
+    );
+    virtualBag3D.position.set(-0.28, -0.03, 0.08);
+    virtualBag3D.rotation.set(0.16, 0.34, -0.05);
     vrBagMenuGroup.add(vrBagMenuMesh, virtualBag3D);
 
     const vrBagCursorDot = new THREE.Mesh(
@@ -3978,7 +4284,12 @@
     const deployedPitonMeshes = [];
 
     // True behind-the-back / over-the-shoulder zone using live HMD position & horizontal gaze (never intercepts front climbing!)
+    const _frontBagWorldTmp = new THREE.Vector3();
     function isHandInBackpackZone(handWorldPos, headWorldPos, refFwdXZ) {
+      if (state.backpackMenuOpen && vrBagMenuGroup.visible) {
+        virtualBag3D.getWorldPosition(_frontBagWorldTmp);
+        if (handWorldPos.distanceTo(_frontBagWorldTmp) < 0.26) return true;
+      }
       const dx = handWorldPos.x - headWorldPos.x;
       const dy = handWorldPos.y - headWorldPos.y;
       const dz = handWorldPos.z - headWorldPos.z;
@@ -4139,6 +4450,19 @@
         vbCtx.fillText(b.sub, b.x + b.w / 2, 387);
       });
 
+      const wantPreview = selected ? selected.type : '';
+      if (wantPreview !== currentPreviewType) {
+        currentPreviewType = wantPreview;
+        while (virtualBagItemPreview.children.length > 0) {
+          virtualBagItemPreview.remove(virtualBagItemPreview.children[0]);
+        }
+        if (wantPreview) {
+          const previewMesh = buildItemVisualGroup(wantPreview);
+          previewMesh.scale.setScalar(0.95);
+          virtualBagItemPreview.add(previewMesh);
+        }
+      }
+
       vrBagTex.needsUpdate = true;
     }
 
@@ -4159,8 +4483,9 @@
       _bagTargetPos.y = _bagCamPos.y - (renderer.xr.isPresenting ? 0.12 : 0.05);
 
       if (snapImmediately) vrBagMenuGroup.position.copy(_bagTargetPos);
-      else vrBagMenuGroup.position.lerp(_bagTargetPos, Math.min(1, dt * 9));
+      else vrBagMenuGroup.position.lerp(_bagTargetPos, Math.min(1, dt * 11));
       vrBagMenuGroup.lookAt(_bagCamPos.x, vrBagMenuGroup.position.y + 0.04, _bagCamPos.z);
+      virtualBagItemPreview.rotation.y += dt * 1.9;
     }
 
     function openBackpackMenu(triggerSide = 'right', isPC = false) {
@@ -4172,7 +4497,13 @@
       state.bagHoverKey = '';
       vrBagMenuGroup.visible = true;
       vrBagCursorDot.visible = false;
-      updateBackpackMenuTransform(0.016, true);
+      syncVRBodyMeshVisibility();
+      if (!isPC && state.hands[triggerSide]) {
+        vrBagMenuGroup.position.copy(state.hands[triggerSide].worldPos);
+        vrBagMenuGroup.lookAt(_headPos.x, vrBagMenuGroup.position.y + 0.04, _headPos.z);
+      } else {
+        updateBackpackMenuTransform(0.016, true);
+      }
       drawBackpackMenuCanvas();
       sfx.playBackpackZip(true);
       if (!isPC) pulseHaptic(triggerSide, 0.65, 55);
@@ -4187,6 +4518,7 @@
       state.bagHoverKey = '';
       vrBagMenuGroup.visible = false;
       vrBagCursorDot.visible = false;
+      syncVRBodyMeshVisibility();
       sfx.playBackpackZip(false);
     }
 
@@ -4306,7 +4638,29 @@
           drawBackpackMenuCanvas();
         }
       } else if (target.action === 'tool') {
-        if (selected.type === 'chalk') {
+        if (selected.type === 'parachute') {
+          if (!state.onGround && !state.hands.left.latched && !state.hands.right.latched) {
+            closeBackpackMenu();
+            deployParachuteCanopy();
+          } else if (removeOneItemFromBackpack('parachute')) {
+            state.parachuteArmed = true;
+            sfx.playStashPop();
+            pulseHaptic(actingSide, 0.8, 70);
+            showSaveToast('🪂 מצנח דרוך ומוכן! קפוץ מהר והמצנח ייפתח באוויר (או בלחיצת קפיצה)!');
+            drawBackpackMenuCanvas();
+          }
+        } else if (selected.type === 'medkit') {
+          if (removeOneItemFromBackpack('medkit')) {
+            state.health = Math.min(100, state.health + 70);
+            state.stamina = Math.min(state.maxStaminaCap, state.stamina + 25);
+            sfx.playStashPop();
+            emitBurst(vrBagMenuGroup.position, 0x4ade80, 20, 2.5, 1.15, 1.2);
+            pulseHaptic('left', 0.7, 60);
+            pulseHaptic('right', 0.7, 60);
+            showSaveToast('🩹 ערכת עזרה ראשונה הופעלה! +70% חיים ו-+25% כוח!');
+            drawBackpackMenuCanvas();
+          }
+        } else if (selected.type === 'chalk') {
           if (removeOneItemFromBackpack('chalk')) {
             state.chalkBuffTimer = 60.0;
             emitBurst(state.hands.left.worldPos, 0xf8fafc, 14, 1.8, 1.0, 1.5);
@@ -4409,6 +4763,7 @@
           stamina: Number(state.stamina.toFixed(1)),
           backpackSnacks: state.backpackSnacks,
           backpackItems: [...state.backpackItems],
+          openedChestIds: interactiveChests.filter((c) => c.opened).map((c) => c.id),
           skyWarmthPhase: state.skyWarmthPhase,
           foodCooldowns: interactiveFoods.map((f) => Number(f.cooldown.toFixed(1))),
           settings: { ...settings }
@@ -4435,10 +4790,16 @@
         if (typeof data.stamina === 'number') state.stamina = THREE.MathUtils.clamp(data.stamina, 0, state.maxStaminaCap);
         if (Array.isArray(data.backpackItems)) {
           state.backpackItems = data.backpackItems.filter((t) => Boolean(ITEM_CATALOG[t]));
-        } else if (typeof data.backpackSnacks === 'number') {
-          const cnt = Math.max(0, Math.round(data.backpackSnacks));
-          state.backpackItems = [];
-          for (let i = 0; i < cnt; i++) state.backpackItems.push(i % 2 === 0 ? 'berry' : 'banana');
+        }
+        if (Array.isArray(data.openedChestIds)) {
+          const setIds = new Set(data.openedChestIds);
+          interactiveChests.forEach((ch) => {
+            ch.opened = setIds.has(ch.id);
+            ch.glowRing.visible = !ch.opened;
+            ch.latchLock.visible = !ch.opened;
+            ch.openAnim = ch.opened ? 1 : 0;
+            ch.lidPivot.rotation.x = ch.opened ? -1.95 : 0;
+          });
         }
         syncBackpackSnacksCount();
         if (typeof data.lastBedId === 'number') state.lastBedId = THREE.MathUtils.clamp(data.lastBedId, 0, campBeds.length - 1);
@@ -4538,11 +4899,20 @@
           if (climbableRocks[i].isPiton) climbableRocks.splice(i, 1);
         }
         state.chalkBuffTimer = 0;
-        state.backpackItems = ['berry', 'banana', 'stew', 'piton', 'piton', 'chalk', 'compass'];
+        state.energyBoostTimer = 0;
+        state.parachuteArmed = false;
+        stowParachuteCanopy();
+        state.backpackItems = [];
         syncBackpackSnacksCount();
+        interactiveChests.forEach((ch) => {
+          ch.opened = false;
+          ch.openAnim = 0;
+          ch.lidPivot.rotation.x = 0;
+          ch.glowRing.visible = true;
+          ch.latchLock.visible = true;
+        });
         state.lastBedId = 0;
         state.skyWarmthPhase = 0;
-        campBeds.forEach((b, idx) => { b.lit = (idx === 0); });
         interactiveFoods.forEach((f) => { f.cooldown = 0; f.heldBy = null; f.mesh.visible = true; f.mesh.position.copy(f.homePos); });
         recomputeMaxStaminaCap();
         state.stamina = state.maxStaminaCap;
@@ -4671,15 +5041,17 @@
         // Hide character head in VR so it never blocks native Quest 3S HMD tracking, while keeping animated legs & arms visible!
         playerChar.headGroup.visible = false;
         const showTorso = (settings.vrBodyDisplay !== 'legs');
+        const showPackOnBack = showTorso && !state.backpackMenuOpen;
         playerChar.torso.visible = showTorso;
-        if (playerChar.backpackMesh) playerChar.backpackMesh.visible = showTorso;
-        if (playerChar.sleepRollMesh) playerChar.sleepRollMesh.visible = showTorso;
-        if (playerChar.canteenMesh) playerChar.canteenMesh.visible = showTorso;
+        if (playerChar.backpackMesh) playerChar.backpackMesh.visible = showPackOnBack;
+        if (playerChar.sleepRollMesh) playerChar.sleepRollMesh.visible = showPackOnBack;
+        if (playerChar.canteenMesh) playerChar.canteenMesh.visible = showPackOnBack;
       } else {
+        const showPackOnBack = !state.backpackMenuOpen;
         playerChar.torso.visible = true;
-        if (playerChar.backpackMesh) playerChar.backpackMesh.visible = true;
-        if (playerChar.sleepRollMesh) playerChar.sleepRollMesh.visible = true;
-        if (playerChar.canteenMesh) playerChar.canteenMesh.visible = true;
+        if (playerChar.backpackMesh) playerChar.backpackMesh.visible = showPackOnBack;
+        if (playerChar.sleepRollMesh) playerChar.sleepRollMesh.visible = showPackOnBack;
+        if (playerChar.canteenMesh) playerChar.canteenMesh.visible = showPackOnBack;
         playerChar.headGroup.visible = settings.thirdPersonPC;
       }
     }
@@ -4778,14 +5150,17 @@
 
     function consumeFoodStats(type = 'snack', burstOrigin = null) {
       sfx.playChomp();
-      const hungerGain = type === 'stew' ? 46 : 35;
-      const energyGain = type === 'stew' ? 16 : 8;
-      const healthGain = type === 'stew' ? 35 : 24;
+      const isDrink = (type === 'energydrink');
+      const hungerGain = isDrink ? 16 : (type === 'stew' ? 50 : 36);
+      const energyGain = isDrink ? 45 : (type === 'stew' ? 20 : 10);
+      const healthGain = isDrink ? 15 : (type === 'stew' ? 38 : 22);
+      const powerGain  = isDrink ? 65 : (type === 'stew' ? 45 : 32);
+      if (isDrink) state.energyBoostTimer = 20.0;
       state.health = Math.min(100, state.health + healthGain);
       state.hunger = Math.min(100, state.hunger + hungerGain);
       state.energy = Math.min(100, state.energy + energyGain);
       recomputeMaxStaminaCap();
-      state.stamina = Math.min(state.maxStaminaCap, state.stamina + 30);
+      state.stamina = Math.min(state.maxStaminaCap, state.stamina + powerGain);
       state.chewTimer = 1.1;
 
       if (burstOrigin) {
@@ -4922,6 +5297,13 @@
     }
 
     function handleSolidLandingImpact(landingY, impactVelocityY, landedOnGrass) {
+      if (state.parachuteDeployed) {
+        stowParachuteCanopy();
+        state.fallPeakY = landingY;
+        sfx.playGrassStep();
+        showSaveToast('🪂 נחיתה רכה עם המצנח — 0 נזק!');
+        return;
+      }
       const fallDist = Math.max(0, state.fallPeakY - landingY);
       state.fallPeakY = landingY;
 
@@ -5021,10 +5403,10 @@
         return;
       }
 
-      // 4. Camp Bed Rest & Save Interaction
-      const bedHit = findNearestBed(handQueryPt, renderer.xr.isPresenting ? 0.85 : 1.35);
-      if (bedHit && !state.hands.left.latched && !state.hands.right.latched) {
-        startSleepingInBed(bedHit);
+      // 4. Open PEAK Supply Chests & Luggage Crates!
+      const chestHit = findNearestClosedChest(handQueryPt, renderer.xr.isPresenting ? 0.98 : 1.85);
+      if (chestHit && !state.hands.left.latched && !state.hands.right.latched) {
+        openSupplyChest(chestHit, side);
         return;
       }
 
@@ -5045,6 +5427,7 @@
         hand.latchedHole = Boolean(rockHit.isHole);
         hand.latchedProtruding = Boolean(rockHit.isProtruding);
         hand.latchedPiton = Boolean(rockHit.isPiton);
+        if (state.parachuteDeployed) stowParachuteCanopy();
         hand.anchorNormal.copy(preNorm);
         hand.anchorWorld.copy(prePt).addScaledVector(preNorm, hand.latchedProtruding ? 0.01 : -0.02);
         state.velocity.set(0, 0, 0);
@@ -5105,11 +5488,12 @@
       document.getElementById('sleepOverlay').style.opacity = '0';
       document.getElementById('knockoutOverlay').style.opacity = '0';
 
-      if (resetToBase) {
-        state.lastBedId = 0;
-        state.activeRespawnPos.set(0, 0.1, 3.2);
-        state.activeRespawnYaw = 0;
-      }
+      // NO CHECKPOINTS: Respawning or knocking out ALWAYS returns to the 0m Beach Crash Site!
+      state.parachuteArmed = false;
+      stowParachuteCanopy();
+      state.lastBedId = 0;
+      state.activeRespawnPos.set(0, 0.1, 3.2);
+      state.activeRespawnYaw = 0;
       state.health = 100;
       recomputeMaxStaminaCap();
       state.stamina = state.maxStaminaCap;
@@ -5167,9 +5551,9 @@
       }
       if (e.code === 'KeyZ') {
         if (state.nearWifeCage && !state.wifeRescued) rescueWife();
-        else if (state.nearestBed) startSleepingInBed(state.nearestBed);
+        else if (state.nearestChest) openSupplyChest(state.nearestChest, 'right');
       }
-      if (e.code === 'KeyR') teleportToSavedBed(false);
+      if (e.code === 'KeyR') teleportToSavedBed(true);
       if (e.code === 'KeyF') eatFromBackpack();
       if (e.code === 'Tab') {
         e.preventDefault();
@@ -5276,10 +5660,10 @@
       }
     });
     document.getElementById('btnSleepNow').addEventListener('click', () => {
-      if (state.nearestBed) startSleepingInBed(state.nearestBed);
+      if (state.nearestChest) openSupplyChest(state.nearestChest, 'right');
     });
     document.getElementById('btnEatPouch').addEventListener('click', () => eatFromBackpack());
-    document.getElementById('btnRespawnBed').addEventListener('click', () => teleportToSavedBed(false));
+    document.getElementById('btnRespawnBed').addEventListener('click', () => teleportToSavedBed(true));
     document.getElementById('btnCameraMode').addEventListener('click', () => {
       if (!renderer.xr.isPresenting) {
         settings.thirdPersonPC = !settings.thirdPersonPC;
@@ -5577,6 +5961,7 @@
         if (state.onGround || state.hands.left.latched || state.hands.right.latched) {
           releaseRockLatchOnly('left');
           releaseRockLatchOnly('right');
+          state.stamina = Math.max(0, state.stamina - 7.0);
           state.velocity.y = 7.2;
           if (stickMoveMag > 0.1) {
             let lfX = _headDir.x, lfZ = _headDir.z;
@@ -5599,6 +5984,9 @@
           state.fallPeakY = playerRig.position.y;
           sfx.playBoing(1.0);
           pulseHaptic('right', 0.55, 40);
+        } else if (!state.onGround) {
+          if (state.parachuteDeployed) stowParachuteCanopy();
+          else deployParachuteCanopy();
         }
       }
       if (jumpTracker) jumpTracker.wasJumpInput = jumpNow;
@@ -5615,7 +6003,7 @@
         const btnXNow = Boolean(gpL?.buttons?.[4]?.pressed);
         if (btnXNow && slotL && !slotL.wasBtn4) {
           if (state.nearWifeCage && !state.wifeRescued) rescueWife();
-          else if (state.nearestBed) startSleepingInBed(state.nearestBed);
+          else if (state.nearestChest) openSupplyChest(state.nearestChest, 'left');
           else SaveManager.save(true);
         }
         if (slotL) slotL.wasBtn4 = btnXNow;
@@ -5763,6 +6151,36 @@
           hand.triggerVal = Math.max(0.58, hand.triggerVal);
           hand.gripVal = Math.max(0.65, hand.gripVal);
 
+          if (hand.heldItem.type === 'parachute' && trigClick && !slot.wasTrigger) {
+            if (!state.onGround) {
+              deployParachuteCanopy();
+            } else {
+              const used = hand.heldItem;
+              hand.heldItem = null; hand.heldSticky = false; used.heldBy = null;
+              destroyDynamicWorldItem(used);
+              state.parachuteArmed = true;
+              sfx.playStashPop();
+              pulseHaptic(side, 0.8, 70);
+              showSaveToast('🪂 מצנח נדרך! קפוץ מהר והוא ייפתח באוויר!');
+            }
+            slot.wasTrigger = trigClick;
+            slot.wasGrab = grabNow;
+            return;
+          }
+          if (hand.heldItem.type === 'medkit' && ((trigClick && !slot.wasTrigger) || ctrlVec.distanceTo(_headPos) < 0.30)) {
+            const used = hand.heldItem;
+            hand.heldItem = null; hand.heldSticky = false; used.heldBy = null;
+            destroyDynamicWorldItem(used);
+            state.health = Math.min(100, state.health + 70);
+            state.stamina = Math.min(state.maxStaminaCap, state.stamina + 25);
+            sfx.playStashPop();
+            emitBurst(ctrlVec, 0x4ade80, 18, 2.4, 1.1, 1.2);
+            pulseHaptic(side, 0.8, 70);
+            showSaveToast('🩹 +70% חיים ו-+25% כוח!');
+            slot.wasTrigger = trigClick;
+            slot.wasGrab = grabNow;
+            return;
+          }
           if (hand.heldItem.type === 'piton' && trigClick && !slot.wasTrigger) {
             if (deployPitonAnchorOnNearestWall(ctrlVec)) {
               const used = hand.heldItem;
@@ -5892,7 +6310,9 @@
 
         const sprintFactor = state.isSprinting ? 1.52 : 1.0;
         const crouchFactor = state.isCrouching ? 0.56 : 1.0;
-        const speed = BASE_WALK_SPEED * settings.moveSpeedMult * sprintFactor * crouchFactor;
+        const boostFactor = state.energyBoostTimer > 0 ? 1.22 : 1.0;
+        const glideFactor = state.parachuteDeployed ? 1.38 : 1.0;
+        const speed = BASE_WALK_SPEED * settings.moveSpeedMult * sprintFactor * crouchFactor * boostFactor * glideFactor;
 
         const moveWorldX = (_fwd.x * inputForward + _right.x * inputStrafe) * speed;
         const moveWorldZ = (_fwd.z * inputForward + _right.z * inputStrafe) * speed;
@@ -5914,7 +6334,15 @@
         state.velocity.z *= Math.max(0, 1 - 3.8 * dt);
 
         if (!state.onGround) {
-          state.velocity.y += GRAVITY * dt;
+          if (state.parachuteArmed && state.velocity.y < -5.2) {
+            deployParachuteCanopy();
+          }
+          if (state.parachuteDeployed) {
+            state.velocity.y = Math.max(state.velocity.y + GRAVITY * 0.25 * dt, -2.15);
+            state.fallPeakY = playerRig.position.y;
+          } else {
+            state.velocity.y += GRAVITY * dt;
+          }
           if (state.inWindGust && playerRig.position.y > 18) {
             playerRig.position.x += Math.sin(performance.now() * 0.0017) * 1.45 * dt;
           }
@@ -6096,13 +6524,13 @@
       const maxReach = PC_ARM_REACH * settings.reachAssist;
       const aimRockHit = raycastNaturalRockFromCamera(_pcCamOrigin, _pcCamDir, _pcShoulderCenter, maxReach, _pcAimPt, _pcAimNorm);
       const aimFood = findNearestGrabbableItem(_pcShoulderCenter, 1.85 * settings.reachAssist, null);
-      const aimBed = findNearestBed(playerRig.position, 2.35);
+      const aimChest = findNearestClosedChest(playerRig.position, 2.45);
 
       crosshairEl.classList.remove('reachable', 'hole', 'rescue', 'item', 'bed');
       if (state.nearWifeCage && !state.wifeRescued) {
         crosshairEl.classList.add('rescue');
-      } else if (aimBed && !state.hands.left.latched && !state.hands.right.latched) {
-        crosshairEl.classList.add('bed');
+      } else if (aimChest && !state.hands.left.latched && !state.hands.right.latched) {
+        crosshairEl.classList.add('reachable');
       } else if (aimFood) {
         crosshairEl.classList.add('item');
       } else if (aimRockHit) {
@@ -6145,11 +6573,36 @@
           if (hand.heldItem) {
             if (hand.heldItem.isFood) {
               eatHeldFoodDirectly(hand.heldItem, side);
+            } else if (hand.heldItem.type === 'medkit') {
+              const used = hand.heldItem;
+              hand.heldItem = null; hand.heldSticky = false; used.heldBy = null;
+              destroyDynamicWorldItem(used);
+              state.health = Math.min(100, state.health + 70);
+              state.stamina = Math.min(state.maxStaminaCap, state.stamina + 25);
+              sfx.playStashPop();
+              showSaveToast('🩹 +70% חיים ו-+25% כוח!');
+            } else if (hand.heldItem.type === 'parachute') {
+              if (!state.onGround) deployParachuteCanopy();
+              else {
+                const used = hand.heldItem;
+                hand.heldItem = null; hand.heldSticky = false; used.heldBy = null;
+                destroyDynamicWorldItem(used);
+                state.parachuteArmed = true;
+                sfx.playStashPop();
+                showSaveToast('🪂 מצנח נדרך! קפוץ מהר והוא ייפתח באוויר!');
+              }
+            } else if (hand.heldItem.type === 'piton' && deployPitonAnchorOnNearestWall(playerRig.position.clone().add(new THREE.Vector3(0, 1.2, 0)))) {
+              const used = hand.heldItem;
+              hand.heldItem = null; hand.heldSticky = false; used.heldBy = null;
+              destroyDynamicWorldItem(used);
+              showSaveToast('⛏️ יתד מנוחה נתקעה בסלע!');
             } else {
               hand.handVel.copy(_pcCamDir).multiplyScalar(7.2);
               hand.velSamples = [hand.handVel.clone()];
               releaseOrThrowHeldItem(hand.heldItem, side);
             }
+          } else if (aimChest && !state.hands.left.latched && !state.hands.right.latched) {
+            openSupplyChest(aimChest, side);
           } else if (aimFood) {
             tryInteractOrLatchRock(side, aimFood.mesh.position);
           } else if (aimRockHit) {
@@ -6198,6 +6651,7 @@
           state.fallPeakY = playerRig.position.y;
           sfx.playBoing(1.08);
         } else if (state.onGround) {
+          state.stamina = Math.max(0, state.stamina - 7.0);
           state.velocity.y = 7.2;
           const jumpHorizX = _fwd.x * inW + _right.x * inD;
           const jumpHorizZ = _fwd.z * inW + _right.z * inD;
@@ -6210,6 +6664,9 @@
           state.onGrassLedge = false;
           state.fallPeakY = playerRig.position.y;
           sfx.playBoing(1.0);
+        } else if (!state.onGround) {
+          if (state.parachuteDeployed) stowParachuteCanopy();
+          else deployParachuteCanopy();
         }
       }
       pcWasSpace = wantJump;
@@ -6302,7 +6759,8 @@
           tryGrassLedgeMantleAssist(playerRig.position, false);
         }
       } else {
-        const moveMult = settings.moveSpeedMult * (state.isCrouching ? 0.56 : (state.isSprinting ? 1.48 : 1.0));
+        const boostMult = (state.energyBoostTimer > 0 ? 1.22 : 1.0) * (state.parachuteDeployed ? 1.38 : 1.0);
+        const moveMult = settings.moveSpeedMult * boostMult * (state.isCrouching ? 0.56 : (state.isSprinting ? 1.48 : 1.0));
         const speed = BASE_WALK_SPEED * moveMult;
 
         let wishX = _fwd.x * inW + _right.x * inD;
@@ -6332,7 +6790,15 @@
         state.velocity.z *= Math.max(0, 1 - 3.5 * dt);
 
         if (!state.onGround) {
-          state.velocity.y += GRAVITY * dt;
+          if (state.parachuteArmed && state.velocity.y < -5.2) {
+            deployParachuteCanopy();
+          }
+          if (state.parachuteDeployed) {
+            state.velocity.y = Math.max(state.velocity.y + GRAVITY * 0.25 * dt, -2.15);
+            state.fallPeakY = playerRig.position.y;
+          } else {
+            state.velocity.y += GRAVITY * dt;
+          }
           if (state.inWindGust && playerRig.position.y > 18) {
             playerRig.position.x += Math.sin(performance.now() * 0.0017) * 1.45 * dt;
           }
@@ -6624,19 +7090,38 @@
         }
       }
 
-      let bestBed = null;
-      let bestBedDist = 2.55;
-      for (let i = 0; i < campBeds.length; i++) {
-        const b = campBeds[i];
-        b.zzzGroup.position.y = b.pos.y + 1.68 + Math.sin(timeSec * 2.4 + b.id) * 0.14;
-        b.zzzGroup.rotation.y = timeSec * 0.9;
-        const d = pPos.distanceTo(b.pos);
-        if (d < bestBedDist) {
-          bestBedDist = d;
-          bestBed = b;
+      // Animate PEAK Supply Chests (lid swing + unopened beacon pulse) & find nearest closed chest
+      let bestChest = null;
+      let bestChestDist = 2.55;
+      for (let i = 0; i < interactiveChests.length; i++) {
+        const ch = interactiveChests[i];
+        if (ch.opened) {
+          if (ch.openAnim < 1) {
+            ch.openAnim = Math.min(1, ch.openAnim + dt * 4.5);
+            ch.lidPivot.rotation.x = -1.95 * (1 - Math.pow(1 - ch.openAnim, 3));
+          }
+        } else {
+          const pulse = 0.92 + Math.sin(timeSec * 3.8 + ch.id) * 0.12;
+          ch.glowRing.scale.set(pulse, pulse, 1);
+          const d = pPos.distanceTo(ch.pos);
+          if (d < bestChestDist) {
+            bestChestDist = d;
+            bestChest = ch;
+          }
         }
       }
-      state.nearestBed = bestBed;
+      state.nearestChest = bestChest;
+      state.nearestBed = null;
+
+      // Keep 3D Parachute Canopy positioned smoothly overhead when gliding
+      if (state.parachuteDeployed) {
+        parachuteCanopyGroup.visible = true;
+        parachuteCanopyGroup.position.copy(playerChar.root.position);
+        parachuteCanopyGroup.rotation.y = playerChar.root.rotation.y;
+        parachuteCanopyGroup.rotation.z = Math.sin(timeSec * 2.8) * 0.05;
+      } else {
+        parachuteCanopyGroup.visible = false;
+      }
     }
 
     function updateSurvivalAndSummits(dt) {
@@ -6652,7 +7137,7 @@
       if (state.knockoutTimer > 0) {
         state.knockoutTimer = Math.max(0, state.knockoutTimer - dt);
         if (state.knockoutTimer <= 0) {
-          teleportToSavedBed(false);
+          teleportToSavedBed(true);
         }
         return;
       }
@@ -6665,48 +7150,52 @@
       state.chewTimer = Math.max(0, state.chewTimer - dt);
 
       if (state.sleepingTimer <= 0) {
-        const activeMult = (state.hands.left.latched || state.hands.right.latched || state.isSprinting) ? 1.45 : 0.75;
-        state.hunger = Math.max(0, state.hunger - 0.18 * activeMult * dt);
-        state.energy = Math.max(0, state.energy - 0.14 * activeMult * dt);
+        const activeMult = (state.hands.left.latched || state.hands.right.latched || state.isSprinting) ? 1.65 : 0.85;
+        state.hunger = Math.max(0, state.hunger - 0.25 * activeMult * dt);
+        state.energy = Math.max(0, state.energy - 0.20 * activeMult * dt);
         recomputeMaxStaminaCap();
       }
 
       state.chalkBuffTimer = Math.max(0, (state.chalkBuffTimer || 0) - dt);
+      state.energyBoostTimer = Math.max(0, (state.energyBoostTimer || 0) - dt);
       const latchedL = state.hands.left.latched;
       const latchedR = state.hands.right.latched;
       if (latchedL || latchedR) {
         const onPiton = (latchedL && state.hands.left.latchedPiton) || (latchedR && state.hands.right.latchedPiton);
-        const wetPenalty = (state.hands.left.latchedWet || state.hands.right.latchedWet) ? 1.38 : 1.0;
+        const wetPenalty = (state.hands.left.latchedWet || state.hands.right.latchedWet) ? 1.42 : 1.0;
         const inHole = (state.hands.left.latchedHole || state.hands.right.latchedHole);
-        const holeEfficiency = inHole ? 0.68 : 1.0;
+        const holeEfficiency = inHole ? 0.88 : 1.0;
         const holdingChalk = state.chalkBuffTimer > 0 || state.hands.left.heldItem?.type === 'chalk' || state.hands.right.heldItem?.type === 'chalk';
-        const chalkBonus = holdingChalk ? 0.65 : 1.0;
-        const singleHandRate = (latchedL && latchedR) ? 5.2 : 7.0;
+        const chalkBonus = holdingChalk ? 0.68 : 1.0;
+        const drinkBonus = state.energyBoostTimer > 0 ? 0.72 : 1.0;
+        // Faster PEAK-style power drain: ~11.4%/s with 2 hands, ~15.8%/s with 1 hand!
+        const singleHandRate = (latchedL && latchedR) ? 13.0 : 18.0;
         if (onPiton) {
-          state.stamina = Math.min(state.maxStaminaCap, state.stamina + 14.0 * dt);
+          state.stamina = Math.min(state.maxStaminaCap, state.stamina + 16.0 * dt);
         } else {
-          state.stamina = Math.max(0, state.stamina - singleHandRate * wetPenalty * holeEfficiency * chalkBonus * dt);
+          state.stamina = Math.max(0, state.stamina - singleHandRate * wetPenalty * holeEfficiency * chalkBonus * drinkBonus * dt);
         }
 
         if (state.stamina <= 0) {
           releaseRockLatchOnly('left');
           releaseRockLatchOnly('right');
-          state.gripExhaustedTimer = 1.4;
+          state.gripExhaustedTimer = 1.5;
           state.manualPanicTimer = 1.3;
           state.fallPeakY = playerRig.position.y;
           sfx.playFunnyScream();
           pulseHaptic('left', 0.9, 120);
           pulseHaptic('right', 0.9, 120);
-          showSaveToast('💦 נגמר מד הכוח! נוח על מדף דשא 🌿 למילוי מהיר!');
+          showSaveToast('💦 נגמר מד הכוח! השתמש ביתד ⛏️, פחית אנרגיה ⚡ או נוח על דשא 🌿!');
         }
       } else if (state.onGround) {
-        if (state.onGrassLedge) {
-          state.stamina = Math.min(state.maxStaminaCap, state.stamina + 36.0 * dt);
-        } else {
-          state.stamina = Math.min(state.maxStaminaCap, state.stamina + 7.5 * dt);
-        }
+        if (state.parachuteDeployed) stowParachuteCanopy();
         if (state.isSprinting && state.animState === 'walk') {
-          state.stamina = Math.max(5, state.stamina - 8.5 * dt);
+          state.stamina = Math.max(0, state.stamina - 22.0 * dt);
+          if (state.stamina <= 2) state.isSprinting = false;
+        } else if (state.onGrassLedge) {
+          state.stamina = Math.min(state.maxStaminaCap, state.stamina + 30.0 * dt);
+        } else {
+          state.stamina = Math.min(state.maxStaminaCap, state.stamina + 6.5 * dt);
         }
       }
 
@@ -6790,7 +7279,13 @@
       uiEls.energyText.textContent = `${Math.round(state.energy)}%`;
 
       uiEls.grassBanner.className = '';
-      if (state.inDeepPlungePool) {
+      if (state.parachuteDeployed) {
+        uiEls.grassBanner.classList.add('water-stream');
+        uiEls.grassBanner.textContent = '🪂 מצנח פתוח — דואה באוויר ללא נזק נפילה!';
+      } else if (state.parachuteArmed) {
+        uiEls.grassBanner.classList.add('visible');
+        uiEls.grassBanner.textContent = '🪂 מצנח דרוך ומוכן לפתיחה באוויר!';
+      } else if (state.inDeepPlungePool) {
         uiEls.grassBanner.classList.add('water-stream');
         uiEls.grassBanner.textContent = '🌊 בריכת מפל עמוקה — בולמת נפילות גבוהות ללא נזק!';
       } else if (state.inRiverWater) {
@@ -6842,11 +7337,11 @@
       uiEls.rescuePrompt.classList.toggle('visible', showRescueUI);
       uiEls.btnRescue.classList.toggle('visible', showRescueUI);
 
-      const nearBed = Boolean(state.nearestBed);
-      uiEls.bedPrompt.classList.toggle('visible', nearBed);
-      uiEls.btnSleep.classList.toggle('visible', nearBed);
-      if (nearBed) {
-        uiEls.bedPrompt.textContent = `🛏️ ליד ${state.nearestBed.name}! לחץ Z (או X ב-VR) לשינה ושמירה!`;
+      const nearChest = Boolean(state.nearestChest);
+      uiEls.bedPrompt.classList.toggle('visible', nearChest);
+      uiEls.btnSleep.classList.toggle('visible', nearChest);
+      if (nearChest) {
+        uiEls.bedPrompt.textContent = `📦 ליד ${state.nearestChest.name}! הושט יד ולחץ Grip (או Z / קליק במחשב) לפתיחה!`;
       }
 
       uiEls.mood.classList.remove('scared');
