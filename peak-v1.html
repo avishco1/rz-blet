@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wobble Peak VR — peak-v1 (Realistic Spaced Holes, Fixed VR Tracking & Locomotion)</title>
+  <title>Wobble Peak VR — peak-v1 (VR Handles Reach, Straight Left-Stick Walk, Reliable Hole Grab & 3D Virtual Bag)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
     body { background: #48bfe3; color: #fff; overflow: hidden; user-select: none; }
@@ -426,14 +426,14 @@
   <!-- Main Adventure & Survival Side HUD -->
   <div id="hud" class="ui-stop">
     <div class="title-row">
-      <h1>WOBBLE PEAK VR 4.8 — PEAK Island Edition 🏝️⛰️</h1>
+      <h1>WOBBLE PEAK VR 4.9 — PEAK Island Edition 🏝️⛰️</h1>
       <div class="top-quick-btns">
         <button id="btnQuickSave" class="icon-btn green" title="שמור התקדמות">💾 שמור</button>
         <button id="btnQuickLoad" class="icon-btn" title="טען שמירה">📂 טען</button>
         <button id="btnToggleSettings" class="icon-btn">⚙️ הגדרות</button>
       </div>
     </div>
-    <div class="badge-sub">אי בסגנון PEAK: חורי אחיזה ריאליסטיים ומרווחים יותר בסלע (ללא עומס) • תיקון מעקב ראש והליכה ב-VR!</div>
+    <div class="badge-sub">אי בסגנון PEAK: חורי אחיזה בטווח מושלם (0.95–1.28m) • הליכה ישרה בסטיק שמאל • תיק גב וירטואלי 3D ב-Grip מאחורי הגב!</div>
 
     <!-- Health Meter (Fall Damage Only - No Bears or Snakes in World 1) -->
     <div class="meter-box">
@@ -551,8 +551,8 @@
     <div class="setting-item">
       <label for="optMoveRef">ג'ויסטיק שמאל — ייחוס כיוון הליכה (Movement Reference):</label>
       <select id="optMoveRef">
-        <option value="body" selected>כיוון הגוף (מסובב ע"י ג'ויסטיק ימין • מומלץ)</option>
-        <option value="head">כיוון מבט הקסדה (Headset Gaze Yaw)</option>
+        <option value="head" selected>כיוון מבט הקסדה — הליכה ישרה קדימה (מומלץ)</option>
+        <option value="body">כיוון הגוף (מסובב ע"י ג'ויסטיק ימין)</option>
         <option value="leftCtrl">כיוון הצבעת בקר שמאל (Left Controller)</option>
       </select>
     </div>
@@ -1072,21 +1072,22 @@
     // =========================================================
     const GRAVITY = -11.5;
     const BASE_WALK_SPEED = 4.4;
-    const VR_ROCK_TOUCH_RADIUS = 0.40;
+    const VR_ROCK_TOUCH_RADIUS = 0.50;
     const PC_ARM_REACH = 2.10;
     const MAX_FX_INSTANCES = 200;
     const SAFE_FALL_METERS = 3.6;
     const MIRROR_POS = new THREE.Vector3(-3.2, 1.35, 5.2);
-    const SAVE_STORAGE_KEY = 'wobble_peak_vr_save_v4_8_peak_edition';
+    const SAVE_STORAGE_KEY = 'wobble_peak_vr_save_v4_9_peak_v1';
 
     const ITEM_CATALOG = {
-      berry:    { type: 'berry',    name: 'פרי יער',      icon: '🍓', isFood: true,  desc: 'אוכל: +24% חיים, +35% שובע ו-+30% כוח' },
-      banana:   { type: 'banana',   name: 'בננת יער',     icon: '🍌', isFood: true,  desc: 'אוכל: +24% חיים, +35% שובע ו-+30% כוח' },
-      stew:     { type: 'stew',     name: 'דבש חם',       icon: '🍯', isFood: true,  desc: 'אוכל: +35% חיים, +46% שובע ו-+30% כוח' },
-      chalk:    { type: 'chalk',    name: 'שקית גיר',     icon: '⚪', isFood: false, desc: 'ציוד: החזקה ביד חוסכת 25% מד כוח בטיפוס!' },
-      compass:  { type: 'compass',  name: 'מצפן הפסגה',   icon: '🧭', isFood: false, desc: 'ציוד: המחט מצביעה אל הפסגה והכלוב!' },
-      pinecone: { type: 'pinecone', name: 'אצטרובל יער',  icon: '🌰', isFood: false, desc: 'חפץ זריקה: אפשר לתפוס, לזרוק ולהקפיץ!' },
-      pebble:   { type: 'pebble',   name: 'אבן נחל',      icon: '🪨', isFood: false, desc: 'חפץ זריקה: משפריץ מים בנהר ובבריכות!' }
+      berry:    { type: 'berry',    name: 'פרי יער',      icon: '🍓', isFood: true,  isTool: false, desc: 'אוכל: +24% חיים, +35% שובע ו-+30% כוח' },
+      banana:   { type: 'banana',   name: 'בננת יער',     icon: '🍌', isFood: true,  isTool: false, desc: 'אוכל: +24% חיים, +35% שובע ו-+30% כוח' },
+      stew:     { type: 'stew',     name: 'דבש חם',       icon: '🍯', isFood: true,  isTool: false, desc: 'אוכל: +35% חיים, +46% שובע ו-+30% כוח' },
+      piton:    { type: 'piton',    name: 'יתד טיפוס',    icon: '⛏️', isFood: false, isTool: true,  desc: 'כלי: תוקע יתד מנוחה בסלע מולך (0% איבוד כוח באחיזה!)' },
+      chalk:    { type: 'chalk',    name: 'שקית גיר',     icon: '⚪', isFood: false, isTool: true,  desc: 'כלי: מצפה ידיים בגיר ל-60 שניות (-35% צריכת כוח!)' },
+      compass:  { type: 'compass',  name: 'מצפן הפסגה',   icon: '🧭', isFood: false, isTool: true,  desc: 'כלי: מצייד מצפן חי שמצביע ישר לפסגה ולכלוב!' },
+      pinecone: { type: 'pinecone', name: 'אצטרובל יער',  icon: '🌰', isFood: false, isTool: true,  desc: 'חפץ זריקה: מצייד ביד לזריקה פיזיקלית!' },
+      pebble:   { type: 'pebble',   name: 'אבן נחל',      icon: '🪨', isFood: false, isTool: true,  desc: 'חפץ זריקה: מצייד ביד לזריקה והשפרצת מים!' }
     };
 
     const QUALITY_PRESETS = {
@@ -1101,7 +1102,7 @@
       autoScale: true,
       turnMode: 'smooth',         // 'smooth' | 'snap15' | 'snap30' | 'snap45' | 'snap60'
       smoothTurnSpeed: 120,       // degrees per second for smooth turning
-      moveDirectionMode: 'body',  // 'body' (rotated by Right Stick) | 'head' | 'leftCtrl'
+      moveDirectionMode: 'head',  // 'head' (moves straight ahead where you look!) | 'body' | 'leftCtrl'
       sprintButton: 'l3',         // 'l3' | 'x' | 'b' | 'auto' | 'off'
       sprintMode: 'toggle',       // 'toggle' | 'hold'
       grabButton: 'both',         // 'both' | 'grip' | 'trigger'
@@ -1164,8 +1165,9 @@
       baseMaxStamina: 100,  // +12% permanently per conquered forest summit (100 -> 160)!
       maxStaminaCap: 100,
       stamina: 100,         // 💪 מד כוח / אחיזה נוכחי
-      backpackSnacks: 2,    // 🎒 כמות אוכל בתיק
-      backpackItems: ['berry', 'banana', 'chalk'],
+      backpackSnacks: 3,    // 🎒 כמות אוכל בתיק
+      backpackItems: ['berry', 'banana', 'stew', 'piton', 'piton', 'chalk', 'compass'],
+      chalkBuffTimer: 0,
       backpackMenuOpen: false,
       backpackHeldBy: null,
       backpackOpenedOnPC: false,
@@ -1237,6 +1239,8 @@
           latchedWet: false,
           latchedHole: false,
           latchedProtruding: false,
+          latchedPiton: false,
+          releaseCooldown: 0,
           hoverRockPoint: null,
           hoverRockNormal: new THREE.Vector3(0, 0, 1),
           heldItem: null, heldSticky: false, stickyReleaseStage: 0, wasInBagZone: false, prevLocalPos: new THREE.Vector3(), velSamples: [], hoverItem: null, hoverBed: null,
@@ -1254,6 +1258,8 @@
           latchedWet: false,
           latchedHole: false,
           latchedProtruding: false,
+          latchedPiton: false,
+          releaseCooldown: 0,
           hoverRockPoint: null,
           hoverRockNormal: new THREE.Vector3(0, 0, 1),
           heldItem: null, heldSticky: false, stickyReleaseStage: 0, wasInBagZone: false, prevLocalPos: new THREE.Vector3(), velSamples: [], hoverItem: null, hoverBed: null,
@@ -1315,13 +1321,15 @@
     }
 
     function applyRadialDeadzone(rawX, rawY, dz, outVec2) {
-      const mag = Math.hypot(rawX, rawY);
+      // Straight-ahead axial corridor so natural thumb arc on Left Stick walks dead straight
+      const cleanX = (Math.abs(rawY) > 0.70 && Math.abs(rawX) < Math.max(0.11, dz * 0.80)) ? 0 : rawX;
+      const mag = Math.hypot(cleanX, rawY);
       if (mag <= dz || mag < 0.0001) {
         outVec2.set(0, 0);
         return 0;
       }
       const scaled = Math.min(1.0, (mag - dz) / Math.max(0.05, 1.0 - dz));
-      outVec2.set((rawX / mag) * scaled, (rawY / mag) * scaled);
+      outVec2.set((cleanX / mag) * scaled, (rawY / mag) * scaled);
       return scaled;
     }
 
@@ -1678,14 +1686,13 @@
         });
       }
 
-      // Bridson's 2D-Surface Poisson-Disk Sampler (Realistic Sparse Edition):
-      // Holes are spaced farther apart (1.45m - 2.35m) with natural bare-rock patches between them
-      // so the mountain looks realistic and not covered uniformly in holes!
+      // Bridson's 2D-Surface Poisson-Disk Sampler (Comfortable VR Reach 0.95m - 1.28m):
+      // Organic non-linear layout across the mountain with natural bare-rock patches, never out of VR arm reach!
       const _faceNormTmp = new THREE.Vector3();
       function populateMountainClimbingHoles(cx, cz, tiers, _unusedVeins = 8, isWet = false, seed = 505) {
         const rand = mulberry32(seed);
-        const MIN_HOLE_DIST = 1.45;
-        const MAX_HOLE_DIST = 2.35;
+        const MIN_HOLE_DIST = 0.95;
+        const MAX_HOLE_DIST = 1.28;
         const allMountainPts = [];
 
         tiers.forEach((tier) => {
@@ -1757,9 +1764,22 @@
             else if (rRoll < 0.86) sizeR = 0.145 + rand() * 0.045;
             else sizeR = 0.19 + rand() * 0.045;
 
-            // Keep natural bare-rock areas by skipping ~26% of holes (while still reserving spacing)
-            const keepHole = rand() > 0.26;
-            if (keepHole) {
+            // Skip holes buried inside overlapping frustums; leave small organic bare-rock pockets without dead ends
+            let buriedInOtherRock = false;
+            for (let fi = 0; fi < climbableRocks.length; fi++) {
+              const fr = climbableRocks[fi];
+              if (fr.type !== 'frustum') continue;
+              if (Math.hypot(fr.x - tcx, fr.z - tcz) < 0.05) continue;
+              if (my <= fr.bottomY + 0.15 || my >= fr.topY - 0.15) continue;
+              const ft = (my - fr.bottomY) / Math.max(0.1, fr.topY - fr.bottomY);
+              const frR = THREE.MathUtils.lerp(fr.rBottom, fr.rTop, ft) * 0.94;
+              if (Math.hypot(mx - fr.x, mz - fr.z) < frR - 0.04) {
+                buriedInOtherRock = true;
+                break;
+              }
+            }
+            const patchNoise = Math.sin(mx * 0.55 + seed) * Math.cos(my * 0.65) + Math.sin(mz * 0.55);
+            if (!buriedInOtherRock && patchNoise <= 1.38) {
               const shapeIdx = Math.floor(rand() * HOLE_SHAPES.length);
               const rollJitter = (rand() - 0.5) * 1.6;
               _faceNormTmp.set(surf.nx, surf.ny, surf.nz);
@@ -1927,14 +1947,16 @@
           }
           walkableDiscs.push({ x, z, r: rTop * 1.04, y: topY, bouncy: false, hasGrass: isGrassCap });
         }
-        climbableRocks.push({ type: 'frustum', x, z, bottomY, topY, rBottom, rTop, isIce: isWet });
+        climbableRocks.push({ type: 'frustum', x, z, bottomY, topY, rBottom, rTop, radialSegments: 9, rotY, isIce: isWet });
       }
 
       function addCliffSideCrag(x, bottomY, z, rBot, rTop, h, hexCol, addPine = false) {
         const rotY = ((x * 17 + z * 9) % 6.28);
-        pushGeo(new THREE.CylinderGeometry(rTop, rBot, h, 7), x, bottomY + h * 0.5, z, hexCol, 0.06, rotY, -0.05);
+        // Upright cylinder (rx=0, rz=0) so visual rock faces match climbing hole positions 1:1!
+        pushGeo(new THREE.CylinderGeometry(rTop, rBot, h, 7), x, bottomY + h * 0.5, z, hexCol, 0, rotY, 0);
         pushGeo(new THREE.CylinderGeometry(rTop * 1.06, rTop * 0.98, 0.32, 7), x, bottomY + h - 0.12, z, PALETTE.canopyLush, 0, rotY, 0);
         walkableDiscs.push({ x, z, r: rTop * 0.95, y: bottomY + h, bouncy: false, hasGrass: true });
+        climbableRocks.push({ type: 'frustum', x, z, bottomY, topY: bottomY + h, rBottom: rBot, rTop, radialSegments: 7, rotY, isIce: false });
         if (addPine) {
           pushGeo(new THREE.CylinderGeometry(0.18, 0.30, 2.4, 6), x + 0.3, bottomY + h + 1.1, z, PALETTE.redwoodBark, 0.18, rotY, -0.22);
           pushGeo(new THREE.ConeGeometry(1.25, 2.2, 6), x + 0.65, bottomY + h + 2.4, z + 0.2, PALETTE.canopyRich, 0.15, rotY, -0.20);
@@ -2422,6 +2444,13 @@
         const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.095, 0), new THREE.MeshLambertMaterial({ color: PALETTE.granite }));
         stone.scale.set(1.15, 0.68, 1.05);
         group.add(stone);
+      } else if (type === 'piton') {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.22, 6), new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
+        spike.rotation.x = -Math.PI / 2;
+        spike.position.z = -0.06;
+        const eyeRing = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.013, 6, 12), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+        eyeRing.position.z = 0.05;
+        group.add(spike, eyeRing);
       }
       return group;
     }
@@ -2486,7 +2515,7 @@
 
     // Base Camp Table & PEAK Mountain Chain Items
     [
-      ['chalk', -1.25, 0.90, 4.8], ['berry', -0.92, 0.90, 4.8], ['banana', -0.60, 0.90, 4.8], ['stew', -0.28, 0.90, 4.8], ['compass', 0.06, 0.90, 4.8],
+      ['chalk', -1.32, 0.90, 4.8], ['piton', -1.04, 0.90, 4.8], ['berry', -0.76, 0.90, 4.8], ['banana', -0.48, 0.90, 4.8], ['stew', -0.20, 0.90, 4.8], ['compass', 0.10, 0.90, 4.8],
       ['pinecone', -1.35, 0.22, 2.5], ['pinecone', 1.25, 0.22, 2.3], ['pebble', -0.55, 0.20, 1.6], ['pebble', 0.65, 0.20, 1.5],
       ['berry', -3.2, 6.35, -7.6], ['banana', -13.5, 14.35, -19.5], ['chalk', -15.0, 14.35, -20.2],
       ['berry', 14.5, 8.85, -12.5], ['stew', 6.2, 25.85, -25.8], ['banana', 5.0, 25.85, -27.0],
@@ -2502,22 +2531,53 @@
     const _hitNorm = new THREE.Vector3();
     const _rayProbe = new THREE.Vector3();
 
-    function findClosestNaturalRockSurface(queryPt, maxReach, outPoint, outNormal) {
+    function getExactPolygonWallRadius(rk, wx, wz, t) {
+      const cylR = THREE.MathUtils.lerp(rk.rBottom, rk.rTop, t);
+      const segs = rk.radialSegments;
+      if (!segs) return cylR;
+      const segAngle = (Math.PI * 2) / segs;
+      const ang = Math.atan2(wz - rk.z, wx - rk.x);
+      const rotY = rk.rotY || 0;
+      const rawPhi = Math.PI * 0.5 - ang - rotY;
+      const faceIdx = Math.floor(rawPhi / segAngle);
+      const localFromMid = (rawPhi - faceIdx * segAngle) - segAngle * 0.5;
+      return cylR * (Math.cos(segAngle * 0.5) / Math.max(0.80, Math.cos(localFromMid)));
+    }
+
+    function distanceToHoleOrProtrusion(queryPt, rk) {
+      if (!rk.isProtruding || !rk.protrudeDist) {
+        return Math.hypot(queryPt.x - rk.x, queryPt.y - rk.y, queryPt.z - rk.z);
+      }
+      // Segment from wall base to protruding mouth so grabbing anywhere along the rock horn succeeds!
+      const bx = rk.x - rk.nx * rk.protrudeDist;
+      const by = rk.y - rk.ny * rk.protrudeDist;
+      const bz = rk.z - rk.nz * rk.protrudeDist;
+      const abx = rk.x - bx, aby = rk.y - by, abz = rk.z - bz;
+      const lenSq = abx * abx + aby * aby + abz * abz;
+      const u = lenSq > 0.0001
+        ? THREE.MathUtils.clamp(((queryPt.x - bx) * abx + (queryPt.y - by) * aby + (queryPt.z - bz) * abz) / lenSq, 0, 1)
+        : 1;
+      return Math.hypot(queryPt.x - (bx + abx * u), queryPt.y - (by + aby * u), queryPt.z - (bz + abz * u));
+    }
+
+    function findClosestNaturalRockSurface(queryPt, maxReach, outPoint, outNormal, altPalmPt = null) {
       let bestScore = maxReach;
       let bestHole = null;
 
       for (let i = 0; i < climbableRocks.length; i++) {
         const rk = climbableRocks[i];
         if (rk.type !== 'hole') continue;
-        if (Math.abs(queryPt.y - rk.y) > rk.r + maxReach) continue;
+        const pad = rk.r + (rk.protrudeDist || 0) + maxReach;
+        if (Math.abs(queryPt.y - rk.y) > pad) continue;
 
-        const dx = queryPt.x - rk.x;
-        const dy = queryPt.y - rk.y;
-        const dz = queryPt.z - rk.z;
-        const centerDist = Math.hypot(dx, dy, dz);
-        if (centerDist > rk.r + maxReach) continue;
+        let d = distanceToHoleOrProtrusion(queryPt, rk);
+        if (altPalmPt) {
+          const dPalm = distanceToHoleOrProtrusion(altPalmPt, rk);
+          if (dPalm < d) d = dPalm;
+        }
+        if (d > rk.r + maxReach) continue;
 
-        const effDist = Math.max(0.002, centerDist - rk.visualR * 0.45);
+        const effDist = Math.max(0.002, d - rk.visualR * 0.55);
         if (effDist < bestScore) {
           bestScore = effDist;
           bestHole = rk;
@@ -2528,14 +2588,15 @@
 
       outNormal.set(bestHole.nx, bestHole.ny, bestHole.nz);
       outPoint.set(
-        bestHole.x - bestHole.nx * 0.03,
-        bestHole.y - Math.min(0.07, bestHole.visualR * 0.28),
-        bestHole.z - bestHole.nz * 0.03
+        bestHole.x - bestHole.nx * 0.02,
+        bestHole.y - Math.min(0.06, bestHole.visualR * 0.25),
+        bestHole.z - bestHole.nz * 0.02
       );
       return {
         dist: bestScore,
         isIce: Boolean(bestHole.isIce),
         isHole: true,
+        isPiton: Boolean(bestHole.isPiton),
         isProtruding: Boolean(bestHole.isProtruding),
         visualR: bestHole.visualR,
         holeRef: bestHole,
@@ -2549,13 +2610,13 @@
         if (rk.type !== 'frustum') continue;
         if (handPos.y < rk.bottomY || handPos.y > rk.topY) continue;
         const t = (handPos.y - rk.bottomY) / Math.max(0.1, rk.topY - rk.bottomY);
-        const rAtY = THREE.MathUtils.lerp(rk.rBottom, rk.rTop, t);
+        const wallR = getExactPolygonWallRadius(rk, handPos.x, handPos.z, t);
         const dx = handPos.x - rk.x;
         const dz = handPos.z - rk.z;
         const hd = Math.hypot(dx, dz);
-        if (hd < rAtY && hd > rAtY - 0.85 && hd > 0.001) {
-          handPos.x = rk.x + (dx / hd) * (rAtY + 0.03);
-          handPos.z = rk.z + (dz / hd) * (rAtY + 0.03);
+        if (hd < wallR && hd > wallR - 0.85 && hd > 0.001) {
+          handPos.x = rk.x + (dx / hd) * (wallR + 0.015);
+          handPos.z = rk.z + (dz / hd) * (wallR + 0.015);
         }
       }
     }
@@ -2635,6 +2696,7 @@
         dist: bestMetric,
         isIce: Boolean(bestHole.isIce),
         isHole: true,
+        isPiton: Boolean(bestHole.isPiton),
         isProtruding: Boolean(bestHole.isProtruding),
         visualR: bestHole.visualR,
         holeRef: bestHole,
@@ -2642,19 +2704,19 @@
       };
     }
 
-    function resolveSolidMountainPushout(pos, bodyRadius = 0.38) {
+    function resolveSolidMountainPushout(pos, bodyRadius = 0.36) {
       const checkY = pos.y + 0.75;
       for (let i = 0; i < climbableRocks.length; i++) {
         const rk = climbableRocks[i];
         if (rk.type === 'frustum') {
           if (checkY <= rk.bottomY || pos.y >= rk.topY - 0.36) continue;
           const t = THREE.MathUtils.clamp((checkY - rk.bottomY) / (rk.topY - rk.bottomY), 0, 1);
-          const rAtY = THREE.MathUtils.lerp(rk.rBottom, rk.rTop, t) + bodyRadius;
+          const wallR = getExactPolygonWallRadius(rk, pos.x, pos.z, t) + bodyRadius;
           const dx = pos.x - rk.x;
           const dz = pos.z - rk.z;
           const dist = Math.hypot(dx, dz);
-          if (dist < rAtY && dist > 0.001) {
-            const push = rAtY - dist;
+          if (dist < wallR && dist > 0.001) {
+            const push = wallR - dist;
             pos.x += (dx / dist) * push;
             pos.z += (dz / dist) * push;
           }
@@ -2688,6 +2750,7 @@
       hand.latchedWet = false;
       hand.latchedHole = false;
       hand.latchedProtruding = false;
+      hand.latchedPiton = false;
     }
 
     function tryGrassLedgeMantleAssist(pos, fromTopClimb = false) {
@@ -3868,12 +3931,12 @@
     }
 
     // =========================================================
-    // 9C. COMPACT 3D BEHIND-THE-BACK BACKPACK MENU (Eat / Drop / Grab)
+    // 9C. 3D VIRTUAL BAG (REACH TO BACK + PRESS GRIP -> EAT / USE TOOL / DROP)
     // =========================================================
-    const BAG_CANVAS_W = 420;
-    const BAG_CANVAS_H = 368;
-    const BAG_PANEL_W = 0.50;
-    const BAG_PANEL_H = 0.44;
+    const BAG_CANVAS_W = 460;
+    const BAG_CANVAS_H = 420;
+    const BAG_PANEL_W = 0.56;
+    const BAG_PANEL_H = 0.50;
 
     const vrBagCanvas = document.createElement('canvas');
     vrBagCanvas.width = BAG_CANVAS_W;
@@ -3887,31 +3950,95 @@
       new THREE.PlaneGeometry(BAG_PANEL_W, BAG_PANEL_H),
       new THREE.MeshBasicMaterial({ map: vrBagTex, side: THREE.DoubleSide })
     );
+
+    // 3D Physical Open Virtual Backpack floating with the inventory holographic card
+    const virtualBag3D = new THREE.Group();
+    const vPackBody = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.16), new THREE.MeshLambertMaterial({ color: 0x8338ec }));
+    const vPackPocket = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.15, 0.06), new THREE.MeshLambertMaterial({ color: 0x06d6a0 }));
+    vPackPocket.position.set(0, -0.04, 0.10);
+    const vPackFlap = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.05, 0.17), new THREE.MeshLambertMaterial({ color: 0xffd166 }));
+    vPackFlap.position.set(0, 0.16, -0.04);
+    vPackFlap.rotation.x = -0.55;
+    virtualBag3D.add(vPackBody, vPackPocket, vPackFlap);
+    virtualBag3D.position.set(0, -0.35, -0.05);
+    vrBagMenuGroup.add(vrBagMenuMesh, virtualBag3D);
+
     const vrBagCursorDot = new THREE.Mesh(
-      new THREE.SphereGeometry(0.015, 10, 10),
+      new THREE.SphereGeometry(0.016, 10, 10),
       new THREE.MeshBasicMaterial({ color: 0xffe600 })
     );
     vrBagCursorDot.visible = false;
-    vrBagMenuGroup.add(vrBagMenuMesh);
     scene.add(vrBagMenuGroup);
     scene.add(vrBagCursorDot);
 
-    const _bagWorldPos = new THREE.Vector3();
     const _bagTargetPos = new THREE.Vector3();
     const _bagCamPos = new THREE.Vector3();
     const _bagCamDir = new THREE.Vector3();
     const _localPokePt = new THREE.Vector3();
+    const deployedPitonMeshes = [];
 
-    function isHandInBackpackZone(handWorldPos, headWorldPos, bodyFwdXZ) {
-      if (playerChar.backpackMesh) {
-        playerChar.backpackMesh.getWorldPosition(_bagWorldPos);
-        if (handWorldPos.distanceTo(_bagWorldPos) < 0.42) return true;
-      }
+    // True behind-the-back / over-the-shoulder zone using live HMD position & horizontal gaze (never intercepts front climbing!)
+    function isHandInBackpackZone(handWorldPos, headWorldPos, refFwdXZ) {
       const dx = handWorldPos.x - headWorldPos.x;
-      const dz = handWorldPos.z - headWorldPos.z;
       const dy = handWorldPos.y - headWorldPos.y;
-      const fwdDot = dx * bodyFwdXZ.x + dz * bodyFwdXZ.z;
-      return (fwdDot < -0.08 && dy > -0.88 && dy < 0.24 && Math.hypot(dx, dz) < 0.68);
+      const dz = handWorldPos.z - headWorldPos.z;
+      const fwdDot = dx * refFwdXZ.x + dz * refFwdXZ.z;
+      const rightDot = -dx * refFwdXZ.z + dz * refFwdXZ.x;
+      return (fwdDot < -0.14 && Math.abs(rightDot) < 0.42 && dy > -0.72 && dy < 0.24 && Math.hypot(dx, dz) < 0.65);
+    }
+
+    function deployPitonAnchorOnNearestWall(originPos) {
+      let bestFrustum = null;
+      let bestGap = 1.95;
+      let bestWallX = 0, bestWallZ = 0, bestNx = 0, bestNz = 1;
+      const py = originPos.y;
+
+      for (let i = 0; i < climbableRocks.length; i++) {
+        const rk = climbableRocks[i];
+        if (rk.type !== 'frustum') continue;
+        if (py < rk.bottomY + 0.3 || py > rk.topY - 0.2) continue;
+        const t = (py - rk.bottomY) / Math.max(0.1, rk.topY - rk.bottomY);
+        const wallR = getExactPolygonWallRadius(rk, originPos.x, originPos.z, t);
+        const dx = originPos.x - rk.x;
+        const dz = originPos.z - rk.z;
+        const hd = Math.hypot(dx, dz) || 1;
+        const gap = Math.abs(hd - wallR);
+        if (gap < bestGap) {
+          bestGap = gap;
+          bestFrustum = rk;
+          bestNx = dx / hd;
+          bestNz = dz / hd;
+          bestWallX = rk.x + bestNx * wallR;
+          bestWallZ = rk.z + bestNz * wallR;
+        }
+      }
+
+      if (!bestFrustum) return false;
+
+      const pitonVisual = buildItemVisualGroup('piton');
+      pitonVisual.position.set(bestWallX + bestNx * 0.06, py, bestWallZ + bestNz * 0.06);
+      pitonVisual.lookAt(bestWallX + bestNx, py, bestWallZ + bestNz);
+      pitonVisual.scale.setScalar(1.35);
+      scene.add(pitonVisual);
+      deployedPitonMeshes.push(pitonVisual);
+
+      climbableRocks.push({
+        type: 'hole',
+        x: bestWallX + bestNx * 0.10,
+        y: py,
+        z: bestWallZ + bestNz * 0.10,
+        nx: bestNx, ny: 0.08, nz: bestNz,
+        visualR: 0.22,
+        isProtruding: true,
+        protrudeDist: 0.14,
+        isPiton: true,
+        r: 0.44,
+        shapeName: 'יתד מנוחה ⛏️',
+        isIce: false
+      });
+      sfx.playHoleGrab(true);
+      emitBurst(pitonVisual.position, 0xfacc15, 16, 2.8, 1.0, 4.0);
+      return true;
     }
 
     function drawBackpackMenuCanvas() {
@@ -3927,43 +4054,54 @@
       vbCtx.lineWidth = 6;
       vbCtx.strokeRect(4, 4, BAG_CANVAS_W - 8, BAG_CANVAS_H - 8);
 
-      const holdSideTxt = state.backpackHeldBy === 'right'
-        ? 'יד ימין מחזיקה תיק • בחר ביד שמאל'
-        : 'יד שמאל מחזיקה תיק • בחר ביד ימין';
+      // Header + Close Button
       vbCtx.fillStyle = '#ffd84d';
-      vbCtx.font = 'bold 20px sans-serif';
+      vbCtx.font = 'bold 21px sans-serif';
+      vbCtx.textAlign = 'right';
+      vbCtx.fillText(`🎒 תיק גב וירטואלי (${state.backpackItems.length} פריטים)`, 436, 32);
+
+      const closeHov = (state.bagHoverTarget?.kind === 'action' && state.bagHoverTarget.action === 'close');
+      vbCtx.fillStyle = closeHov ? '#ef4444' : '#7f1d1d';
+      vbCtx.fillRect(18, 12, 86, 32);
+      vbCtx.strokeStyle = '#fca5a5';
+      vbCtx.lineWidth = 2;
+      vbCtx.strokeRect(18, 12, 86, 32);
+      vbCtx.fillStyle = '#ffffff';
+      vbCtx.font = 'bold 15px sans-serif';
       vbCtx.textAlign = 'center';
-      vbCtx.fillText(`🎒 תיק הגב שלי (${state.backpackItems.length} פריטים)`, BAG_CANVAS_W / 2, 28);
+      vbCtx.fillText('✕ סגור', 61, 33);
+
       vbCtx.fillStyle = '#a7f3d0';
       vbCtx.font = 'bold 12px sans-serif';
-      vbCtx.fillText(holdSideTxt, BAG_CANVAS_W / 2, 47);
+      vbCtx.fillText('בחר פריט בלייזר או במגע • Grip מאחורי הגב לפתיחה/סגירה', BAG_CANVAS_W / 2, 54);
 
       if (grouped.length === 0) {
         vbCtx.fillStyle = '#94a3b8';
-        vbCtx.font = 'bold 19px sans-serif';
-        vbCtx.fillText('התיק ריק כרגע!', BAG_CANVAS_W / 2, 148);
+        vbCtx.font = 'bold 20px sans-serif';
+        vbCtx.fillText('התיק ריק כרגע!', BAG_CANVAS_W / 2, 165);
         vbCtx.font = 'bold 13px sans-serif';
-        vbCtx.fillText('הבא פריט מאחורי הגב ושחרר כדי לשמור בתיק', BAG_CANVAS_W / 2, 174);
+        vbCtx.fillText('אסוף חפצים והבא מאחורי הגב כדי לשמור בתיק', BAG_CANVAS_W / 2, 192);
       } else {
-        grouped.slice(0, 5).forEach((entry, idx) => {
-          const ry = 58 + idx * 41;
+        grouped.slice(0, 6).forEach((entry, idx) => {
+          const ry = 66 + idx * 39;
           const isSel = (idx === state.bagSelectedIdx);
           const isHov = (state.bagHoverTarget?.kind === 'row' && state.bagHoverTarget.index === idx);
 
           vbCtx.fillStyle = isSel ? '#15803d' : (isHov ? '#1e4635' : '#132e22');
-          vbCtx.fillRect(20, ry, 380, 36);
+          vbCtx.fillRect(20, ry, 420, 34);
           vbCtx.strokeStyle = isSel ? '#ffe600' : (isHov ? '#4ade80' : '#2d6a4f');
           vbCtx.lineWidth = isSel ? 3 : 1.5;
-          vbCtx.strokeRect(20, ry, 380, 36);
+          vbCtx.strokeRect(20, ry, 420, 34);
 
           vbCtx.fillStyle = '#ffffff';
           vbCtx.font = 'bold 16px sans-serif';
           vbCtx.textAlign = 'right';
-          vbCtx.fillText(`${entry.meta.icon} ${entry.meta.name} ${entry.meta.isFood ? '(אוכל)' : '(חפץ)'}`, 386, ry + 24);
+          const tag = entry.meta.isFood ? '(אוכל)' : '(כלי)';
+          vbCtx.fillText(`${entry.meta.icon} ${entry.meta.name} ${tag}`, 426, ry + 23);
 
           vbCtx.fillStyle = '#fef08a';
           vbCtx.textAlign = 'left';
-          vbCtx.fillText(`x${entry.count}`, 32, ry + 24);
+          vbCtx.fillText(`x${entry.count}`, 32, ry + 23);
         });
       }
 
@@ -3971,40 +4109,47 @@
       if (selected) {
         vbCtx.fillStyle = '#fef08a';
         vbCtx.font = 'bold 13px sans-serif';
-        vbCtx.fillText(selected.meta.desc, BAG_CANVAS_W / 2, 278);
+        vbCtx.fillText(selected.meta.desc, BAG_CANVAS_W / 2, 322);
       }
 
-      const canEat = Boolean(selected && selected.meta.isFood);
-      const canAct = Boolean(selected);
+      const canEat  = Boolean(selected && selected.meta.isFood);
+      const canTool = Boolean(selected && !selected.meta.isFood);
+      const canAct  = Boolean(selected);
+
       const actionDefs = [
-        { id: 'eat',  x: 18,  w: 120, enabled: canEat, title: canEat ? '🍽️ EAT' : '🚫 EAT', sub: canEat ? 'לאכול עכשיו' : 'לא אוכל', bg: '#16a34a', bgHov: '#22c55e', border: '#86efac' },
-        { id: 'drop', x: 150, w: 120, enabled: canAct, title: '⬇️ DROP', sub: 'להפיל לקרקע', bg: '#c2410c', bgHov: '#ea580c', border: '#fdba74' },
-        { id: 'grab', x: 282, w: 120, enabled: canAct, title: '✋ GRAB', sub: 'ליד השנייה', bg: '#0284c7', bgHov: '#0ea5e9', border: '#fde047' }
+        { id: 'eat',  x: 16,  w: 102, enabled: canEat,  title: '🍽️ EAT',  sub: 'לאכול',      bg: '#16a34a', bgHov: '#22c55e', border: '#86efac' },
+        { id: 'tool', x: 126, w: 106, enabled: canTool, title: '🛠️ USE',  sub: 'השתמש בכלי', bg: '#0284c7', bgHov: '#0ea5e9', border: '#7dd3fc' },
+        { id: 'grab', x: 240, w: 100, enabled: canAct,  title: '✋ HOLD', sub: 'לקחת ליד',   bg: '#7c3aed', bgHov: '#8b5cf6', border: '#ddd6fe' },
+        { id: 'drop', x: 348, w: 96,  enabled: canAct,  title: '⬇️ DROP', sub: 'להפיל',      bg: '#c2410c', bgHov: '#ea580c', border: '#fdba74' }
       ];
 
       actionDefs.forEach((b) => {
         const isHov = b.enabled && (state.bagHoverTarget?.kind === 'action' && state.bagHoverTarget.action === b.id);
         vbCtx.fillStyle = !b.enabled ? '#1e293b' : (isHov ? b.bgHov : b.bg);
-        vbCtx.fillRect(b.x, 294, b.w, 56);
+        vbCtx.fillRect(b.x, 338, b.w, 64);
         vbCtx.strokeStyle = !b.enabled ? '#475569' : (isHov ? '#ffffff' : b.border);
         vbCtx.lineWidth = isHov ? 3.5 : 2;
-        vbCtx.strokeRect(b.x, 294, b.w, 56);
+        vbCtx.strokeRect(b.x, 338, b.w, 64);
 
         vbCtx.fillStyle = !b.enabled ? '#64748b' : '#ffffff';
-        vbCtx.font = 'bold 18px sans-serif';
-        vbCtx.fillText(b.title, b.x + b.w / 2, 319);
+        vbCtx.font = 'bold 17px sans-serif';
+        vbCtx.fillText(b.title, b.x + b.w / 2, 366);
         vbCtx.fillStyle = !b.enabled ? '#64748b' : '#fef9c3';
         vbCtx.font = 'bold 12px sans-serif';
-        vbCtx.fillText(b.sub, b.x + b.w / 2, 338);
+        vbCtx.fillText(b.sub, b.x + b.w / 2, 387);
       });
 
       vrBagTex.needsUpdate = true;
     }
 
     function updateBackpackMenuTransform(dt, snapImmediately = false) {
-      const activeCam = renderer.xr.isPresenting ? renderer.xr.getCamera() : camera;
-      activeCam.getWorldPosition(_bagCamPos);
-      activeCam.getWorldDirection(_bagCamDir);
+      if (renderer.xr.isPresenting) {
+        _bagCamPos.copy(_headPos);
+        _bagCamDir.copy(_headDir);
+      } else {
+        camera.getWorldPosition(_bagCamPos);
+        camera.getWorldDirection(_bagCamDir);
+      }
       _bagCamDir.y = 0;
       if (_bagCamDir.lengthSq() < 0.001) _bagCamDir.set(0, 0, -1);
       _bagCamDir.normalize();
@@ -4014,14 +4159,14 @@
       _bagTargetPos.y = _bagCamPos.y - (renderer.xr.isPresenting ? 0.12 : 0.05);
 
       if (snapImmediately) vrBagMenuGroup.position.copy(_bagTargetPos);
-      else vrBagMenuGroup.position.lerp(_bagTargetPos, Math.min(1, dt * 10));
+      else vrBagMenuGroup.position.lerp(_bagTargetPos, Math.min(1, dt * 9));
       vrBagMenuGroup.lookAt(_bagCamPos.x, vrBagMenuGroup.position.y + 0.04, _bagCamPos.z);
     }
 
-    function openBackpackMenu(holdingSide = 'left', isPC = false) {
+    function openBackpackMenu(triggerSide = 'right', isPC = false) {
       if (state.vrMenuOpen) toggleVRMenu(false);
       state.backpackMenuOpen = true;
-      state.backpackHeldBy = holdingSide;
+      state.backpackHeldBy = triggerSide;
       state.backpackOpenedOnPC = isPC;
       state.bagHoverTarget = null;
       state.bagHoverKey = '';
@@ -4030,7 +4175,7 @@
       updateBackpackMenuTransform(0.016, true);
       drawBackpackMenuCanvas();
       sfx.playBackpackZip(true);
-      if (!isPC) pulseHaptic(holdingSide, 0.55, 50);
+      if (!isPC) pulseHaptic(triggerSide, 0.65, 55);
     }
 
     function closeBackpackMenu() {
@@ -4046,18 +4191,22 @@
     }
 
     function decodeBackpackCanvasTarget(px, py) {
-      const grouped = getGroupedBackpackItems().slice(0, 5);
-      if (px >= 20 && px <= 400 && py >= 58 && py < 58 + grouped.length * 41) {
-        const idx = Math.floor((py - 58) / 41);
-        const rem = (py - 58) % 41;
-        if (idx >= 0 && idx < grouped.length && rem <= 36) {
+      if (px >= 18 && px <= 104 && py >= 12 && py <= 44) {
+        return { kind: 'action', action: 'close', key: 'act_close' };
+      }
+      const grouped = getGroupedBackpackItems().slice(0, 6);
+      if (px >= 20 && px <= 440 && py >= 66 && py < 66 + grouped.length * 39) {
+        const idx = Math.floor((py - 66) / 39);
+        const rem = (py - 66) % 39;
+        if (idx >= 0 && idx < grouped.length && rem <= 34) {
           return { kind: 'row', index: idx, key: `row_${idx}` };
         }
       }
-      if (py >= 294 && py <= 350 && grouped.length > 0) {
-        if (px >= 18 && px <= 138)  return { kind: 'action', action: 'eat',  key: 'act_eat' };
-        if (px >= 150 && px <= 270) return { kind: 'action', action: 'drop', key: 'act_drop' };
-        if (px >= 282 && px <= 402) return { kind: 'action', action: 'grab', key: 'act_grab' };
+      if (py >= 338 && py <= 402 && grouped.length > 0) {
+        if (px >= 16  && px <= 118) return { kind: 'action', action: 'eat',  key: 'act_eat' };
+        if (px >= 126 && px <= 232) return { kind: 'action', action: 'tool', key: 'act_tool' };
+        if (px >= 240 && px <= 340) return { kind: 'action', action: 'grab', key: 'act_grab' };
+        if (px >= 348 && px <= 444) return { kind: 'action', action: 'drop', key: 'act_drop' };
       }
       return null;
     }
@@ -4069,7 +4218,7 @@
       if (isVR && ctrlWorldPos) {
         _localPokePt.copy(ctrlWorldPos);
         vrBagMenuMesh.worldToLocal(_localPokePt);
-        if (Math.abs(_localPokePt.z) < 0.055 && Math.abs(_localPokePt.x) <= BAG_PANEL_W * 0.54 && Math.abs(_localPokePt.y) <= BAG_PANEL_H * 0.54) {
+        if (Math.abs(_localPokePt.z) < 0.06 && Math.abs(_localPokePt.x) <= BAG_PANEL_W * 0.54 && Math.abs(_localPokePt.y) <= BAG_PANEL_H * 0.54) {
           const uvX = THREE.MathUtils.clamp(_localPokePt.x / BAG_PANEL_W + 0.5, 0, 1);
           const uvY = THREE.MathUtils.clamp(0.5 - _localPokePt.y / BAG_PANEL_H, 0, 1);
           vrBagCursorDot.visible = true;
@@ -4080,7 +4229,7 @@
           return {
             onPanel: true,
             target: decodeBackpackCanvasTarget(uvX * BAG_CANVAS_W, uvY * BAG_CANVAS_H),
-            directPoke: Math.abs(_localPokePt.z) < 0.032
+            directPoke: Math.abs(_localPokePt.z) < 0.034
           };
         }
       }
@@ -4106,8 +4255,34 @@
       return { onPanel: false, target: null, directPoke: false };
     }
 
-    function executeBackpackMenuTarget(target) {
+    function equipItemInHandFromBag(itemType, preferredSide = 'right') {
+      const targetSide = (!state.hands[preferredSide].latched) ? preferredSide : (preferredSide === 'right' ? 'left' : 'right');
+      const targetHand = state.hands[targetSide];
+      if (targetHand.heldItem) {
+        const prev = targetHand.heldItem;
+        addOneItemToBackpack(prev.type);
+        prev.heldBy = null;
+        if (prev.isDynamic) destroyDynamicWorldItem(prev);
+        else { prev.cooldown = 45.0; prev.mesh.visible = false; }
+        targetHand.heldItem = null;
+      }
+      if (targetHand.latched) releaseRockLatchOnly(targetSide);
+      const grabbedObj = spawnDynamicWorldItem(itemType, targetHand.worldPos);
+      grabbedObj.heldBy = targetSide;
+      targetHand.heldItem = grabbedObj;
+      targetHand.heldSticky = true;
+      targetHand.stickyReleaseStage = 0;
+      sfx.playRockGrab(false);
+      pulseHaptic(targetSide, 0.75, 65);
+      return targetSide;
+    }
+
+    function executeBackpackMenuTarget(target, actingSide = 'right') {
       if (!target) return;
+      if (target.kind === 'action' && target.action === 'close') {
+        closeBackpackMenu();
+        return;
+      }
       const grouped = getGroupedBackpackItems();
       if (target.kind === 'row') {
         state.bagSelectedIdx = target.index;
@@ -4118,62 +4293,74 @@
 
       const selected = grouped[state.bagSelectedIdx];
       if (!selected) return;
-      const otherSide = (state.backpackHeldBy === 'right') ? 'left' : 'right';
 
       if (target.action === 'eat') {
         if (!selected.meta.isFood) {
-          showSaveToast(`🚫 ${selected.meta.name} אינו אוכל — בחר Grab או Drop!`);
+          showSaveToast(`🛠️ ${selected.meta.name} הוא כלי — לחץ על USE!`);
           return;
         }
         if (removeOneItemFromBackpack(selected.type)) {
           consumeFoodStats(selected.type, vrBagMenuGroup.position.clone());
-          pulseHaptic(otherSide, 0.75, 65);
-          showSaveToast(`${selected.meta.icon} אכלת ${selected.meta.name} מהתיק!`);
+          pulseHaptic(actingSide, 0.75, 65);
+          showSaveToast(`${selected.meta.icon} אכלת ${selected.meta.name}!`);
           drawBackpackMenuCanvas();
+        }
+      } else if (target.action === 'tool') {
+        if (selected.type === 'chalk') {
+          if (removeOneItemFromBackpack('chalk')) {
+            state.chalkBuffTimer = 60.0;
+            emitBurst(state.hands.left.worldPos, 0xf8fafc, 14, 1.8, 1.0, 1.5);
+            emitBurst(state.hands.right.worldPos, 0xf8fafc, 14, 1.8, 1.0, 1.5);
+            sfx.playStashPop();
+            pulseHaptic('left', 0.6, 50);
+            pulseHaptic('right', 0.6, 50);
+            showSaveToast('⚪ גיר טיפוס הופעל ל-60 שניות! (-35% צריכת כוח)');
+            drawBackpackMenuCanvas();
+          }
+        } else if (selected.type === 'piton') {
+          const probeOrigin = renderer.xr.isPresenting
+            ? _headPos
+            : playerRig.position.clone().add(new THREE.Vector3(0, 1.2, 0));
+          const placed = deployPitonAnchorOnNearestWall(probeOrigin);
+          if (placed && removeOneItemFromBackpack('piton')) {
+            pulseHaptic(actingSide, 0.9, 90);
+            showSaveToast('⛏️ יתד טיפוס נתקעה בסלע! אחוז בה למנוחה ללא איבוד כוח!');
+            drawBackpackMenuCanvas();
+          } else if (removeOneItemFromBackpack('piton')) {
+            equipItemInHandFromBag('piton', actingSide);
+            showSaveToast('⛏️ יתד ביד — קרב לקיר סלע ולחץ טריגר לתקיעה!');
+            closeBackpackMenu();
+          }
+        } else if (selected.type === 'compass') {
+          if (removeOneItemFromBackpack('compass')) {
+            equipItemInHandFromBag('compass', actingSide);
+            emitBurst(vrBagMenuGroup.position, PALETTE.goldenPeak, 18, 2.6, 1.1, -0.5);
+            showSaveToast('🧭 מצפן הפסגה צויד ביד — עקוב אחר המחט האדומה!');
+            closeBackpackMenu();
+          }
+        } else if (removeOneItemFromBackpack(selected.type)) {
+          equipItemInHandFromBag(selected.type, actingSide);
+          showSaveToast(`✋ ${selected.meta.icon} ${selected.meta.name} צויד ביד!`);
+          closeBackpackMenu();
         }
       } else if (target.action === 'drop') {
         if (removeOneItemFromBackpack(selected.type)) {
-          const activeCam = renderer.xr.isPresenting ? renderer.xr.getCamera() : camera;
-          activeCam.getWorldPosition(_bagCamPos);
-          activeCam.getWorldDirection(_bagCamDir);
-          _bagCamDir.y = 0;
-          if (_bagCamDir.lengthSq() < 0.001) _bagCamDir.set(0, 0, -1);
-          _bagCamDir.normalize();
-          const dropPos = vrBagMenuGroup.position.clone().addScaledVector(_bagCamDir, 0.18);
+          const dropPos = vrBagMenuGroup.position.clone().addScaledVector(_bagCamDir, 0.20);
           const dropVel = _bagCamDir.clone().multiplyScalar(1.35);
           dropVel.y = 0.8;
           spawnDynamicWorldItem(selected.type, dropPos, dropVel);
           sfx.playStashPop();
-          pulseHaptic(otherSide, 0.5, 45);
+          pulseHaptic(actingSide, 0.5, 45);
           SaveManager.save(false);
-          showSaveToast(`⬇️ הפלת ${selected.meta.icon} ${selected.meta.name} לקרקע!`);
+          showSaveToast(`⬇️ הפלת ${selected.meta.icon} ${selected.meta.name}!`);
           drawBackpackMenuCanvas();
         }
       } else if (target.action === 'grab') {
-        const otherHand = state.hands[otherSide];
-        if (otherHand.heldItem) {
-          const prev = otherHand.heldItem;
-          addOneItemToBackpack(prev.type);
-          prev.heldBy = null;
-          if (prev.isDynamic) destroyDynamicWorldItem(prev);
-          else { prev.cooldown = 45.0; prev.mesh.visible = false; }
-          otherHand.heldItem = null;
-        }
-        if (otherHand.latched) {
-          releaseRockLatchOnly(otherSide);
-        }
         if (removeOneItemFromBackpack(selected.type)) {
-          const grabbedObj = spawnDynamicWorldItem(selected.type, otherHand.worldPos);
-          grabbedObj.heldBy = otherSide;
-          otherHand.heldItem = grabbedObj;
-          otherHand.heldSticky = true;
-          otherHand.stickyReleaseStage = 0;
-          sfx.playRockGrab(false);
-          pulseHaptic(otherSide, 0.78, 70);
+          equipItemInHandFromBag(selected.type, actingSide);
           SaveManager.save(false);
-          const handLabel = otherSide === 'left' ? 'יד שמאל' : 'יד ימין';
-          showSaveToast(`✋ ${selected.meta.icon} ${selected.meta.name} עבר ל${handLabel} ונשאר ביד!`);
-          drawBackpackMenuCanvas();
+          showSaveToast(`✋ ${selected.meta.icon} ${selected.meta.name} ביד!`);
+          closeBackpackMenu();
         }
       }
     }
@@ -4344,7 +4531,14 @@
         for (let i = interactiveFoods.length - 1; i >= 0; i--) {
           if (interactiveFoods[i].isDynamic) destroyDynamicWorldItem(interactiveFoods[i]);
         }
-        state.backpackItems = ['berry', 'banana', 'chalk'];
+        while (deployedPitonMeshes.length > 0) {
+          scene.remove(deployedPitonMeshes.pop());
+        }
+        for (let i = climbableRocks.length - 1; i >= 0; i--) {
+          if (climbableRocks[i].isPiton) climbableRocks.splice(i, 1);
+        }
+        state.chalkBuffTimer = 0;
+        state.backpackItems = ['berry', 'banana', 'stew', 'piton', 'piton', 'chalk', 'compass'];
         syncBackpackSnacksCount();
         state.lastBedId = 0;
         state.skyWarmthPhase = 0;
@@ -4850,6 +5044,7 @@
         hand.latchedWet = Boolean(rockHit.isIce);
         hand.latchedHole = Boolean(rockHit.isHole);
         hand.latchedProtruding = Boolean(rockHit.isProtruding);
+        hand.latchedPiton = Boolean(rockHit.isPiton);
         hand.anchorNormal.copy(preNorm);
         hand.anchorWorld.copy(prePt).addScaledVector(preNorm, hand.latchedProtruding ? 0.01 : -0.02);
         state.velocity.set(0, 0, 0);
@@ -5384,9 +5579,17 @@
           releaseRockLatchOnly('right');
           state.velocity.y = 7.2;
           if (stickMoveMag > 0.1) {
-            const leapRefYaw = settings.moveDirectionMode === 'head' ? hmdYaw : state.vrBodyYaw;
-            const lfX = -Math.sin(leapRefYaw), lfZ = -Math.cos(leapRefYaw);
-            const lrX = Math.cos(leapRefYaw),  lrZ = -Math.sin(leapRefYaw);
+            let lfX = _headDir.x, lfZ = _headDir.z;
+            if (settings.moveDirectionMode === 'leftCtrl' && slotL) {
+              _rayMat.identity().extractRotation(slotL.rayCtrl.matrixWorld);
+              _fwd.set(0, 0, -1).applyMatrix4(_rayMat);
+              lfX = _fwd.x; lfZ = _fwd.z;
+            } else if (settings.moveDirectionMode === 'body') {
+              lfX = -Math.sin(state.vrBodyYaw); lfZ = -Math.cos(state.vrBodyYaw);
+            }
+            const lfLen = Math.hypot(lfX, lfZ) || 1;
+            lfX /= lfLen; lfZ /= lfLen;
+            const lrX = -lfZ, lrZ = lfX;
             const inF = -_stickLVec2.y, inS = _stickLVec2.x;
             state.velocity.x = (lfX * inF + lrX * inS) * 1.85;
             state.velocity.z = (lfZ * inF + lrZ * inS) * 1.85;
@@ -5426,36 +5629,24 @@
       if (slotL) slotL.wasBtn5 = btnYNow;
 
       // ---------------------------------------------------------
-      // BEHIND-THE-BACK BACKPACK & IN-VR MENU RAYCASTING
+      // BEHIND-THE-BACK VIRTUAL BAG & IN-VR MENU RAYCASTING
       // ---------------------------------------------------------
       state.bagPokeCooldown = Math.max(0, state.bagPokeCooldown - dt);
-      _bodyFwd.set(-Math.sin(state.vrBodyYaw), 0, -Math.cos(state.vrBodyYaw)).normalize();
-      _bodyRight.set(Math.cos(state.vrBodyYaw), 0, -Math.sin(state.vrBodyYaw)).normalize();
+      const _gazeFwdXZ = _bodyFwd.set(_headDir.x, 0, _headDir.z);
+      if (_gazeFwdXZ.lengthSq() < 0.001) _gazeFwdXZ.set(-Math.sin(hmdYaw), 0, -Math.cos(hmdYaw));
+      _gazeFwdXZ.normalize();
 
       if (state.backpackMenuOpen && !state.backpackOpenedOnPC) {
-        const holdSlot = xrSlots[state.backpackHeldBy];
-        const holdGp = holdSlot?.inputSource?.gamepad;
-        const holdTrig = holdGp?.buttons?.[0]?.value ?? 0;
-        const holdGrip = holdGp?.buttons?.[1]?.value ?? 0;
-        const stillHolding = (holdTrig > 0.36 || holdGrip > 0.36);
-        if (!stillHolding) {
-          closeBackpackMenu();
-        } else {
-          updateBackpackMenuTransform(dt, false);
-        }
+        updateBackpackMenuTransform(dt, false);
       }
 
       if (playerChar.backpackMesh) {
         playerChar.backpackMesh.scale.setScalar(state.backpackMenuOpen ? 1.15 : 1.0);
       }
 
-      if (state.backpackMenuOpen && !state.backpackOpenedOnPC) {
-        laserLineL.visible = (state.backpackHeldBy !== 'left') && Boolean(slotL);
-        laserLineR.visible = (state.backpackHeldBy !== 'right') && Boolean(slotR);
-      } else {
-        laserLineL.visible = state.vrMenuOpen && Boolean(slotL);
-        laserLineR.visible = state.vrMenuOpen && Boolean(slotR);
-      }
+      const showLasers = state.vrMenuOpen || state.backpackMenuOpen;
+      laserLineL.visible = showLasers && Boolean(slotL);
+      laserLineR.visible = showLasers && Boolean(slotR);
 
       if (state.vrMenuOpen) {
         let hover = -1;
@@ -5468,8 +5659,8 @@
       }
 
       // ---------------------------------------------------------
-      // BOTH 3-FINGER HANDS: INDEPENDENT TRACKING, GRAB, CARRY,
-      // THROW, INTERACT & TWO-HAND CLIMBING
+      // BOTH 3-FINGER HANDS: INDEPENDENT TRACKING, VIRTUAL BAG GRIP,
+      // GRAB/CARRY/THROW, USE PITON & RELIABLE TWO-HAND CLIMBING
       // ---------------------------------------------------------
       let pullCount = 0;
       _pullTargetA.set(0, 0, 0);
@@ -5491,7 +5682,6 @@
         const trigVal = trigBtn?.value ?? 0;
         const gripVal = gripBtn?.value ?? 0;
 
-        // Analog + capacitive touch curl for the 3 independent fingers!
         const touchTrig = trigBtn?.touched ? 0.22 : 0.08;
         const touchGrip = gripBtn?.touched ? 0.22 : 0.08;
         hand.triggerVal = Math.max(touchTrig, trigVal);
@@ -5500,8 +5690,6 @@
         slot.gripCtrl.getWorldPosition(ctrlVec);
         slot.gripCtrl.getWorldQuaternion(hand.worldQuat);
 
-        // Compute clean controller swing velocity relative to playerRig (transformed to world orientation)
-        // so walking/falling never corrupts throw velocity, and store a 6-frame rolling buffer!
         _ctrlLocalTmp.copy(slot.gripCtrl.position);
         if (dt > 0.0001) {
           _localVelTmp.copy(_ctrlLocalTmp).sub(hand.prevLocalPos).divideScalar(dt);
@@ -5514,41 +5702,43 @@
         hand.prevWorldPos.copy(ctrlVec);
 
         const trigClick = trigVal > 0.55;
+        const gripClick = gripVal > 0.52;
         const grabNow = isConfiguredGrabPressed(trigVal, gripVal);
-        const inBagZone = isHandInBackpackZone(ctrlVec, _headPos, _bodyFwd);
+        const inBagZone = isHandInBackpackZone(ctrlVec, _headPos, _gazeFwdXZ);
 
         if (inBagZone && !hand.wasInBagZone && !hand.latched) {
-          pulseHaptic(side, 0.26, 20);
+          pulseHaptic(side, 0.28, 22);
         }
         hand.wasInBagZone = inBagZone;
 
-        // Case 1: This hand is holding the backpack behind the player's back
-        if (state.backpackMenuOpen && !state.backpackOpenedOnPC && state.backpackHeldBy === side) {
+        // Case 1: Reach behind back & press Grip button -> Toggle 3D Virtual Bag open/closed!
+        const wasGrip = Boolean(slot.wasGripOnly);
+        slot.wasGripOnly = gripClick;
+        if (!hand.latched && !hand.heldItem && inBagZone && gripClick && !wasGrip) {
+          if (state.backpackMenuOpen) closeBackpackMenu();
+          else openBackpackMenu(side, false);
           slot.wasTrigger = trigClick;
           slot.wasGrab = grabNow;
           chalk.visible = false;
           return;
         }
 
-        // Case 2: Backpack menu is open and THIS is the other hand pointing/poking Eat, Drop, or Grab
-        if (state.backpackMenuOpen && state.backpackHeldBy !== side) {
-          if (hand.heldItem) {
-            hand.stickyReleaseStage = 0;
-          }
+        // Case 2: Interact with open Virtual Bag using EITHER hand (laser ray + trigger/grip OR direct poke)
+        if (state.backpackMenuOpen) {
           const bagHit = checkBackpackMenuHit(slot, ctrlVec, true);
-          const nextKey = bagHit.target?.key || '';
-          if (nextKey !== state.bagHoverKey) {
-            state.bagHoverKey = nextKey;
-            state.bagHoverTarget = bagHit.target;
-            drawBackpackMenuCanvas();
-          }
-          if (bagHit.directPoke && bagHit.target && state.bagPokeCooldown <= 0) {
-            executeBackpackMenuTarget(bagHit.target);
-            state.bagPokeCooldown = 0.35;
-          } else if (bagHit.onPanel && trigClick && !slot.wasTrigger && bagHit.target) {
-            executeBackpackMenuTarget(bagHit.target);
-          }
           if (bagHit.onPanel) {
+            const nextKey = bagHit.target?.key || '';
+            if (nextKey !== state.bagHoverKey) {
+              state.bagHoverKey = nextKey;
+              state.bagHoverTarget = bagHit.target;
+              drawBackpackMenuCanvas();
+            }
+            if (bagHit.directPoke && bagHit.target && state.bagPokeCooldown <= 0) {
+              executeBackpackMenuTarget(bagHit.target, side);
+              state.bagPokeCooldown = 0.35;
+            } else if (((trigClick && !slot.wasTrigger) || (gripClick && !wasGrip)) && bagHit.target) {
+              executeBackpackMenuTarget(bagHit.target, side);
+            }
             slot.wasTrigger = trigClick;
             slot.wasGrab = grabNow;
             chalk.visible = false;
@@ -5567,26 +5757,32 @@
           chalk.visible = false;
           return;
         }
-        slot.wasTrigger = trigClick;
 
-        // Case 4: Reach empty hand behind back & grab to open the Backpack Menu
-        if (!hand.latched && !hand.heldItem && inBagZone && grabNow && !slot.wasGrab && !state.backpackMenuOpen) {
-          openBackpackMenu(side, false);
-          slot.wasGrab = grabNow;
-          chalk.visible = false;
-          return;
-        }
-
-        // Case 5: Carrying, Eating, Stashing, or Throwing a Held 3D Object!
+        // Case 4: Carrying, Hammering a Held Piton into Rock, Eating, Stashing behind back, or Throwing
         if (hand.heldItem) {
           hand.triggerVal = Math.max(0.58, hand.triggerVal);
           hand.gripVal = Math.max(0.65, hand.gripVal);
+
+          if (hand.heldItem.type === 'piton' && trigClick && !slot.wasTrigger) {
+            if (deployPitonAnchorOnNearestWall(ctrlVec)) {
+              const used = hand.heldItem;
+              hand.heldItem = null;
+              hand.heldSticky = false;
+              used.heldBy = null;
+              destroyDynamicWorldItem(used);
+              pulseHaptic(side, 0.9, 90);
+              showSaveToast('⛏️ יתד מנוחה נתקעה בסלע! אחוז בה למנוחה!');
+              slot.wasTrigger = trigClick;
+              slot.wasGrab = grabNow;
+              return;
+            }
+          }
 
           if (hand.heldItem.isFood && ctrlVec.distanceTo(_headPos) < 0.27) {
             eatHeldFoodDirectly(hand.heldItem, side);
           } else if (hand.heldSticky) {
             if (hand.stickyReleaseStage === 0) {
-              if (!state.backpackMenuOpen && !grabNow) hand.stickyReleaseStage = 1;
+              if (!grabNow) hand.stickyReleaseStage = 1;
             } else if (hand.stickyReleaseStage === 1) {
               if (grabNow) {
                 if (inBagZone) stashHeldFoodToBackpack(hand.heldItem, side);
@@ -5600,28 +5796,37 @@
             releaseGrip(side, inBagZone);
           }
 
+          slot.wasTrigger = trigClick;
           slot.wasGrab = grabNow;
           chalk.visible = false;
           return;
         }
+        slot.wasTrigger = trigClick;
 
-        // Case 6: Hovering & Grabbing Climbing Holes or World Objects
-        const hoverHit = findClosestNaturalRockSurface(ctrlVec, VR_ROCK_TOUCH_RADIUS * settings.reachAssist, _vrRockPt, _vrRockNorm);
+        // Case 5: Dual Wrist + 3-Finger Palm Center query + Pre-Squeeze Grab Buffer for 100% Reliable Hole Grabbing!
+        const palmPt = _localVelTmp.set(0, -0.015, -0.068).applyQuaternion(hand.worldQuat).add(ctrlVec);
+        const hoverHit = findClosestNaturalRockSurface(ctrlVec, VR_ROCK_TOUCH_RADIUS * settings.reachAssist, _vrRockPt, _vrRockNorm, palmPt);
         if (hoverHit && !hand.latched) {
           chalk.visible = true;
           chalk.scale.setScalar(THREE.MathUtils.clamp((hoverHit.visualR || 0.14) / 0.105, 0.75, 2.2));
-          chalk.material.color.setHex(0x34d399);
+          chalk.material.color.setHex(hoverHit.isPiton ? 0xfacc15 : 0x34d399);
           chalk.position.copy(_vrRockPt).addScaledVector(_vrRockNorm, 0.03);
           chalk.lookAt(_vrRockPt.x + _vrRockNorm.x, _vrRockPt.y + _vrRockNorm.y, _vrRockPt.z + _vrRockNorm.z);
         } else {
           chalk.visible = false;
         }
 
+        hand.releaseCooldown = Math.max(0, (hand.releaseCooldown || 0) - dt);
         if (grabNow && !slot.wasGrab) {
           tryInteractOrLatchRock(side, ctrlVec, hoverHit, _vrRockPt, _vrRockNorm);
+          if (hand.latched && state.backpackMenuOpen) closeBackpackMenu();
+        } else if (grabNow && !hand.latched && hoverHit && hand.releaseCooldown <= 0) {
+          // Pre-squeezed grab: latches immediately when your hand reaches the hole!
+          tryInteractOrLatchRock(side, ctrlVec, hoverHit, _vrRockPt, _vrRockNorm);
+          if (hand.latched && state.backpackMenuOpen) closeBackpackMenu();
         } else if (!grabNow && slot.wasGrab) {
           if (hand.latched) {
-            // Only apply push-off vault velocity if releasing the LAST latched climbing hand!
+            hand.releaseCooldown = 0.18;
             const otherSide = side === 'left' ? 'right' : 'left';
             if (!state.hands[otherSide].latched) {
               _vrPullVel.copy(hand.handVel).multiplyScalar(-0.85);
@@ -5635,7 +5840,6 @@
         }
         slot.wasGrab = grabNow;
 
-        // Accumulate climbing body pull ONLY when this hand is actively latched to a climbing hole!
         if (hand.latched) {
           _pullTargetB.copy(hand.anchorWorld).sub(ctrlVec);
           _pullTargetA.add(_pullTargetB);
@@ -5645,7 +5849,6 @@
 
       // ---------------------------------------------------------
       // BODY LOCOMOTION (LEFT STICK) vs CLIMBING PULL
-      // Note: Hand movements NEVER move the player's body unless `pullCount > 0` (climbing)!
       // ---------------------------------------------------------
       if (pullCount > 0) {
         _pullTargetA.divideScalar(pullCount);
@@ -5662,25 +5865,29 @@
         }
         tryGrassLedgeMantleAssist(playerRig.position, false);
       } else {
-        // Determine Movement Forward & Right Vectors based on Configurable Reference!
-        let refYaw = state.vrBodyYaw;
-        if (settings.moveDirectionMode === 'head') {
-          refYaw = hmdYaw;
-        } else if (settings.moveDirectionMode === 'leftCtrl' && slotL) {
-          _ctrlEulerYXZ.setFromQuaternion(state.hands.left.worldQuat, 'YXZ');
-          refYaw = _ctrlEulerYXZ.y;
+        // Straight horizontal forward vector (zero body-yaw lag & zero grip-canted tilt!)
+        if (settings.moveDirectionMode === 'leftCtrl' && slotL) {
+          _rayMat.identity().extractRotation(slotL.rayCtrl.matrixWorld);
+          _fwd.set(0, 0, -1).applyMatrix4(_rayMat);
+          _fwd.y = 0;
+        } else if (settings.moveDirectionMode === 'body') {
+          const bodyDiff = shortestAngleDiff(hmdYaw, state.vrBodyYaw);
+          state.vrBodyYaw += bodyDiff * Math.min(1, dt * 10.0);
+          _fwd.set(-Math.sin(state.vrBodyYaw), 0, -Math.cos(state.vrBodyYaw));
+        } else {
+          _fwd.set(_headDir.x, 0, _headDir.z);
         }
-        _fwd.set(-Math.sin(refYaw), 0, -Math.cos(refYaw)).normalize();
-        _right.set(Math.cos(refYaw), 0, -Math.sin(refYaw)).normalize();
+        if (_fwd.lengthSq() < 0.0001) _fwd.set(-Math.sin(hmdYaw), 0, -Math.cos(hmdYaw));
+        _fwd.normalize();
+        _right.set(-_fwd.z, 0, _fwd.x);
 
-        // Left Joystick: Forward (-Y) -> +_fwd, Backward (+Y) -> -_fwd, Left/Right (X) -> ±_right (Strafe!)
         const inputStrafe = _stickLVec2.x;
         const inputForward = -_stickLVec2.y;
 
-        // Smoothly align character body yaw toward movement reference while actively walking
-        if (stickMoveMag > 0.08 && settings.moveDirectionMode !== 'body') {
-          const diff = shortestAngleDiff(refYaw, state.vrBodyYaw);
-          state.vrBodyYaw += diff * Math.min(1, dt * 7.5);
+        // Smoothly align visual leg/torso direction with walking forward direction
+        if (stickMoveMag > 0.06) {
+          const moveTargetYaw = Math.atan2(-_fwd.x, -_fwd.z);
+          state.vrBodyYaw += shortestAngleDiff(moveTargetYaw, state.vrBodyYaw) * Math.min(1, dt * 9.0);
         }
 
         const sprintFactor = state.isSprinting ? 1.52 : 1.0;
@@ -6041,10 +6248,10 @@
             const dx = rk.x - mover.anchorWorld.x;
             const dy = rk.y - mover.anchorWorld.y;
             const dz = rk.z - mover.anchorWorld.z;
-            if (Math.abs(dy) > 2.65) continue;
+            if (Math.abs(dy) > 1.85) continue;
             const dist = Math.hypot(dx, dy, dz);
-            if (dist < 0.65 || dist > 2.75) continue;
-            if (other.latched && Math.hypot(rk.x - other.anchorWorld.x, rk.y - other.anchorWorld.y, rk.z - other.anchorWorld.z) > 3.10) continue;
+            if (dist < 0.45 || dist > 1.95) continue;
+            if (other.latched && Math.hypot(rk.x - other.anchorWorld.x, rk.y - other.anchorWorld.y, rk.z - other.anchorWorld.z) > 2.35) continue;
 
             const align = (dx * ndx + dy * ndy + dz * ndz) / dist;
             if (align < 0.28) continue;
@@ -6065,6 +6272,7 @@
             );
             mover.latchedHole = true;
             mover.latchedProtruding = Boolean(bestNext.isProtruding);
+            mover.latchedPiton = Boolean(bestNext.isPiton);
             mover.latchedWet = Boolean(bestNext.isIce);
             mover.worldPos.copy(mover.anchorWorld);
             sfx.playHoleGrab(mover.latchedProtruding);
@@ -6463,16 +6671,22 @@
         recomputeMaxStaminaCap();
       }
 
+      state.chalkBuffTimer = Math.max(0, (state.chalkBuffTimer || 0) - dt);
       const latchedL = state.hands.left.latched;
       const latchedR = state.hands.right.latched;
       if (latchedL || latchedR) {
+        const onPiton = (latchedL && state.hands.left.latchedPiton) || (latchedR && state.hands.right.latchedPiton);
         const wetPenalty = (state.hands.left.latchedWet || state.hands.right.latchedWet) ? 1.38 : 1.0;
         const inHole = (state.hands.left.latchedHole || state.hands.right.latchedHole);
         const holeEfficiency = inHole ? 0.68 : 1.0;
-        const holdingChalk = (state.hands.left.heldItem?.type === 'chalk' || state.hands.right.heldItem?.type === 'chalk');
-        const chalkBonus = holdingChalk ? 0.75 : 1.0;
+        const holdingChalk = state.chalkBuffTimer > 0 || state.hands.left.heldItem?.type === 'chalk' || state.hands.right.heldItem?.type === 'chalk';
+        const chalkBonus = holdingChalk ? 0.65 : 1.0;
         const singleHandRate = (latchedL && latchedR) ? 5.2 : 7.0;
-        state.stamina = Math.max(0, state.stamina - singleHandRate * wetPenalty * holeEfficiency * chalkBonus * dt);
+        if (onPiton) {
+          state.stamina = Math.min(state.maxStaminaCap, state.stamina + 14.0 * dt);
+        } else {
+          state.stamina = Math.max(0, state.stamina - singleHandRate * wetPenalty * holeEfficiency * chalkBonus * dt);
+        }
 
         if (state.stamina <= 0) {
           releaseRockLatchOnly('left');
@@ -6615,9 +6829,9 @@
           el.textContent = `${label}: ${meta?.icon || '✋'} ${meta?.name || 'חפץ'}`;
         } else if (h.latched) {
           el.classList.add('hole');
-          el.textContent = h.latchedProtruding
-            ? `${label}: אוחזת בחור בולט 🕳️`
-            : `${label}: אוחזת בחור שקוע 🕳️`;
+          el.textContent = h.latchedPiton
+            ? `${label}: נחה על יתד ⛏️`
+            : (h.latchedProtruding ? `${label}: אוחזת בחור בולט 🕳️` : `${label}: אוחזת בחור שקוע 🕳️`);
         } else {
           el.classList.add('ready');
           el.textContent = `${label} (3 אצבעות): פנויה`;
@@ -6641,7 +6855,7 @@
       } else if (state.nearWifeCage) {
         uiEls.mood.textContent = '🔓 אשתך מולך בכלוב! לחץ H / הושט יד למנעול כדי לשחרר אותה!';
       } else if (state.backpackMenuOpen) {
-        uiEls.mood.textContent = '🎒 תיק הגב פתוח — בחר Eat (לאוכל), Drop (להפיל) או Grab (ליד השנייה)!';
+        uiEls.mood.textContent = '🎒 תיק גב וירטואלי פתוח — בחר EAT (לאכול), USE (כלי), HOLD (ליד) או DROP!';
       } else {
         uiEls.mood.textContent = `⛰️ ${state.currentZoneName} (${state.altitude.toFixed(1)}m) • טפס דרך החורים לפסגה (56m)!`;
       }
