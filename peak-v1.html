@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wobble Peak VR V4.8 — PEAK Island Edition (0.75–1.00m Full-Mountain Inward & Outward Holes, Quest 3S & Wife Rescue)</title>
+  <title>Wobble Peak VR — peak-v1 (Realistic Spaced Holes, Fixed VR Tracking & Locomotion)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
     body { background: #48bfe3; color: #fff; overflow: hidden; user-select: none; }
@@ -433,7 +433,7 @@
         <button id="btnToggleSettings" class="icon-btn">⚙️ הגדרות</button>
       </div>
     </div>
-    <div class="badge-sub">אי בסגנון PEAK: חורי אחיזה שקועים ובולטים החוצה במרחק 0.75–1.00m על כל רחבי ההרים • זנק מהר להר ושחרר את אשתך!</div>
+    <div class="badge-sub">אי בסגנון PEAK: חורי אחיזה ריאליסטיים ומרווחים יותר בסלע (ללא עומס) • תיקון מעקב ראש והליכה ב-VR!</div>
 
     <!-- Health Meter (Fall Damage Only - No Bears or Snakes in World 1) -->
     <div class="meter-box">
@@ -1678,14 +1678,14 @@
         });
       }
 
-      // Bridson's 2D-Surface Poisson-Disk Sampler:
-      // Spreads holes organically across the ENTIRE 360° expanse of the mountain (NEVER in columns/lines!)
-      // with hole-to-hole distances strictly between 0.75m and 1.00m, mixing inward & outward holes!
+      // Bridson's 2D-Surface Poisson-Disk Sampler (Realistic Sparse Edition):
+      // Holes are spaced farther apart (1.45m - 2.35m) with natural bare-rock patches between them
+      // so the mountain looks realistic and not covered uniformly in holes!
       const _faceNormTmp = new THREE.Vector3();
       function populateMountainClimbingHoles(cx, cz, tiers, _unusedVeins = 8, isWet = false, seed = 505) {
         const rand = mulberry32(seed);
-        const MIN_HOLE_DIST = 0.75;
-        const MAX_HOLE_DIST = 1.00;
+        const MIN_HOLE_DIST = 1.45;
+        const MAX_HOLE_DIST = 2.35;
         const allMountainPts = [];
 
         tiers.forEach((tier) => {
@@ -1757,14 +1757,18 @@
             else if (rRoll < 0.86) sizeR = 0.145 + rand() * 0.045;
             else sizeR = 0.19 + rand() * 0.045;
 
-            const shapeIdx = Math.floor(rand() * HOLE_SHAPES.length);
-            const rollJitter = (rand() - 0.5) * 1.6;
-            _faceNormTmp.set(surf.nx, surf.ny, surf.nz);
-            addClimbingHoleOnWall(
-              surf.surfX, y, surf.surfZ, _faceNormTmp,
-              sizeR, shapeIdx, rollJitter, protrudeDist,
-              tier.hex, isWet && rand() < 0.35
-            );
+            // Keep natural bare-rock areas by skipping ~26% of holes (while still reserving spacing)
+            const keepHole = rand() > 0.26;
+            if (keepHole) {
+              const shapeIdx = Math.floor(rand() * HOLE_SHAPES.length);
+              const rollJitter = (rand() - 0.5) * 1.6;
+              _faceNormTmp.set(surf.nx, surf.ny, surf.nz);
+              addClimbingHoleOnWall(
+                surf.surfX, y, surf.surfZ, _faceNormTmp,
+                sizeR, shapeIdx, rollJitter, protrudeDist,
+                tier.hex, isWet && rand() < 0.35
+              );
+            }
 
             const rec = { mx, my, mz, y, ang, wallR: surf.wallR };
             tierPts.push(rec);
@@ -5236,10 +5240,23 @@
       _prevRig.copy(playerRig.position);
       playerRig.updateMatrixWorld(true);
 
+      // Read exact live HMD pose in local-floor reference space (NEVER stale xrCam.matrixWorld!)
+      const xrFrame = renderer.xr.getFrame ? renderer.xr.getFrame() : null;
+      const xrRefSpace = renderer.xr.getReferenceSpace ? renderer.xr.getReferenceSpace() : null;
+      const viewerPose = (xrFrame && xrRefSpace) ? xrFrame.getViewerPose(xrRefSpace) : null;
       const xrCam = renderer.xr.getCamera();
-      xrCam.getWorldPosition(_headPos);
-      xrCam.getWorldQuaternion(_headQuat);
-      xrCam.getWorldDirection(_headDir);
+
+      if (viewerPose) {
+        const vp = viewerPose.transform.position;
+        const vo = viewerPose.transform.orientation;
+        _headPos.set(vp.x, vp.y, vp.z).applyMatrix4(playerRig.matrixWorld);
+        _headQuat.set(vo.x, vo.y, vo.z, vo.w).premultiply(playerRig.quaternion);
+        _headDir.set(0, 0, -1).applyQuaternion(_headQuat);
+      } else {
+        xrCam.getWorldPosition(_headPos);
+        xrCam.getWorldQuaternion(_headQuat);
+        xrCam.getWorldDirection(_headDir);
+      }
       _headEulerYXZ.setFromQuaternion(_headQuat, 'YXZ');
       let hmdYaw = _headEulerYXZ.y;
 
@@ -5286,18 +5303,31 @@
       }
 
       if (appliedTurnDYaw !== 0) {
-        // Pivot playerRig around current HMD XZ position so room-scale head offset never swings player sideways
-        playerRig.position.sub(_headPos);
-        playerRig.position.applyAxisAngle(AXIS_Y, appliedTurnDYaw);
-        playerRig.position.add(_headPos);
+        // Keep exact HMD world XZ fixed when rotating playerRig (prevents snapping backward 1m!)
+        const pivotX = _headPos.x;
+        const pivotZ = _headPos.z;
+        const offsetX = playerRig.position.x - pivotX;
+        const offsetZ = playerRig.position.z - pivotZ;
+        const cosT = Math.cos(appliedTurnDYaw);
+        const sinT = Math.sin(appliedTurnDYaw);
+        playerRig.position.x = pivotX + (offsetX * cosT + offsetZ * sinT);
+        playerRig.position.z = pivotZ + (-offsetX * sinT + offsetZ * cosT);
         yaw += appliedTurnDYaw;
         playerRig.rotation.y = yaw;
         state.vrBodyYaw += appliedTurnDYaw;
         hmdYaw += appliedTurnDYaw;
         playerRig.updateMatrixWorld(true);
-        xrCam.getWorldPosition(_headPos);
-        xrCam.getWorldQuaternion(_headQuat);
-        xrCam.getWorldDirection(_headDir);
+        if (viewerPose) {
+          const vp = viewerPose.transform.position;
+          const vo = viewerPose.transform.orientation;
+          _headPos.set(vp.x, vp.y, vp.z).applyMatrix4(playerRig.matrixWorld);
+          _headQuat.set(vo.x, vo.y, vo.z, vo.w).premultiply(playerRig.quaternion);
+          _headDir.set(0, 0, -1).applyQuaternion(_headQuat);
+        } else {
+          xrCam.getWorldPosition(_headPos);
+          xrCam.getWorldQuaternion(_headQuat);
+          xrCam.getWorldDirection(_headDir);
+        }
       }
 
       // Keep body yaw within natural anatomical neck range (~58 deg) if player turns physically in room-scale
@@ -5756,9 +5786,18 @@
         playerRig.position.z = -34 + (playerRig.position.z + 34) * pullBack;
       }
 
-      // Re-sync world matrices AFTER playerRig position changes so hands & legs have ZERO 1-frame lag!
+      // Re-sync world matrices & live HMD world pose AFTER playerRig moves (fixes head staying in lobby!)
       playerRig.updateMatrixWorld(true);
-      xrCam.getWorldPosition(_headPos);
+      if (viewerPose) {
+        const vp = viewerPose.transform.position;
+        const vo = viewerPose.transform.orientation;
+        _headPos.set(vp.x, vp.y, vp.z).applyMatrix4(playerRig.matrixWorld);
+        _headQuat.set(vo.x, vo.y, vo.z, vo.w).premultiply(playerRig.quaternion);
+        _headDir.set(0, 0, -1).applyQuaternion(_headQuat);
+      } else {
+        camera.getWorldPosition(_headPos);
+        camera.getWorldQuaternion(_headQuat);
+      }
 
       ['left', 'right'].forEach((side) => {
         const slot = xrSlots[side];
@@ -6002,10 +6041,10 @@
             const dx = rk.x - mover.anchorWorld.x;
             const dy = rk.y - mover.anchorWorld.y;
             const dz = rk.z - mover.anchorWorld.z;
-            if (Math.abs(dy) > 1.65) continue;
+            if (Math.abs(dy) > 2.65) continue;
             const dist = Math.hypot(dx, dy, dz);
-            if (dist < 0.45 || dist > 1.65) continue;
-            if (other.latched && Math.hypot(rk.x - other.anchorWorld.x, rk.y - other.anchorWorld.y, rk.z - other.anchorWorld.z) > 1.95) continue;
+            if (dist < 0.65 || dist > 2.75) continue;
+            if (other.latched && Math.hypot(rk.x - other.anchorWorld.x, rk.y - other.anchorWorld.y, rk.z - other.anchorWorld.z) > 3.10) continue;
 
             const align = (dx * ndx + dy * ndy + dz * ndz) / dist;
             if (align < 0.28) continue;
@@ -6718,31 +6757,18 @@
 
       updateHUDAndWatch(dt);
 
-      // Live Base Camp Mirror (works on PC and inside Meta Quest 3S so you can watch your walking legs & 3-finger hands!)
-      mirrorFrameSkip = (mirrorFrameSkip + 1) % 2;
-      const mirrorRange = renderer.xr.isPresenting ? 11.0 : 18.0;
-      if (playerChar.root.position.distanceTo(MIRROR_POS) < mirrorRange && (!renderer.xr.isPresenting || mirrorFrameSkip === 0)) {
-        const prevXrEnabled = renderer.xr.enabled;
+      // Live Base Camp Mirror (PC only — avoids toggling renderer.xr.enabled mid-frame in WebXR, which desyncs the head in Quest 3S!)
+      if (!renderer.xr.isPresenting && playerChar.root.position.distanceTo(MIRROR_POS) < 18.0) {
         const prevHeadVis = playerChar.headGroup.visible;
-        const prevTorsoVis = playerChar.torso.visible;
         try {
           mirrorGlass.visible = false;
           playerChar.headGroup.visible = true;
-          playerChar.torso.visible = true;
-          if (renderer.xr.isPresenting) {
-            // Orient mirror head copy to player's live Quest 3S HMD tilt!
-            _headQuatLocal.copy(playerChar.root.quaternion).invert().multiply(_headQuat);
-            playerChar.headGroup.quaternion.copy(_headQuatLocal);
-            renderer.xr.enabled = false;
-          }
           mirrorCamera.lookAt(playerChar.root.position.x, playerChar.root.position.y + 1.25, playerChar.root.position.z);
           renderer.setRenderTarget(mirrorRenderTarget);
           renderer.render(scene, mirrorCamera);
         } finally {
           renderer.setRenderTarget(null);
-          renderer.xr.enabled = prevXrEnabled;
           playerChar.headGroup.visible = prevHeadVis;
-          playerChar.torso.visible = prevTorsoVis;
           mirrorGlass.visible = true;
         }
       }
